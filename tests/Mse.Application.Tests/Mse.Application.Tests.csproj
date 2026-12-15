@@ -22,4 +22,7 @@
     <ProjectReference Include="..\..\src\Mse.Application\Mse.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\Mse.Import.Tests\Fixtures\deux-pages.pdf" Link="Fixtures\deux-pages.pdf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
