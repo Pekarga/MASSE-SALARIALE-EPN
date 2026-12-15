@@ -54,3 +54,13 @@ public sealed class ExportPdfTests : IDisposable
         Assert.Throws<ArgumentException>(() => ExportPdf.Recap(_chemin, "CIT", "x", 2027, mauvais, Entrees));
     }
 }
+
+public class CodeAfficheTests
+{
+    [Theory]
+    [InlineData("663300-1", "663300")]
+    [InlineData("C-663300", "663300")]
+    [InlineData("629131", "629131")]
+    public void Code_affiche_comme_sur_la_fiche(string code, string attendu) =>
+        Assert.Equal(attendu, ExportExcel.CodeAffiche(Mse.Calcul.Comptes.PlanComptes.Trouver(code)!));
+}
