@@ -10,6 +10,7 @@ public sealed class MoteurTesseract : IMoteurOcr, IDisposable
 
     static readonly int[] Rotations = [0, 90, 270];
     readonly TesseractEngine _moteur;
+    readonly object _verrou = new();
 
     public MoteurTesseract(string dossierTessdata)
     {
@@ -20,8 +21,12 @@ public sealed class MoteurTesseract : IMoteurOcr, IDisposable
     /// <summary>Une image que Leptonica ne sait pas décoder (JBIG2, CCITT…) donne une page sans mots, signalée à l'assemblage.</summary>
     public PageLue Lire(PageImage page)
     {
-        try { return LireImage(page); }
-        catch (Exception e) when (e is not OutOfMemoryException) { return new PageLue(page.Numero, 0, []); }
+        // Un moteur Tesseract ne supporte pas deux lectures en même temps.
+        lock (_verrou)
+        {
+            try { return LireImage(page); }
+            catch (Exception e) when (e is not OutOfMemoryException) { return new PageLue(page.Numero, 0, []); }
+        }
     }
 
     PageLue LireImage(PageImage page)
@@ -61,5 +66,5 @@ public sealed class MoteurTesseract : IMoteurOcr, IDisposable
         return mots;
     }
 
-    public void Dispose() => _moteur.Dispose();
+    public void Dispose() { lock (_verrou) _moteur.Dispose(); }
 }

@@ -21,6 +21,23 @@ public class FenetreEtParametresTests : Base
     }
 
     [Fact]
+    public void Pas_de_retour_ni_de_parametres_pendant_un_import()
+    {
+        Depot.AjouterEpn("CIT", "Côte d'Ivoire Tourisme", "", "", "EPIC");
+        var m = Principal();
+        m.Accueil.OuvrirCommand.Execute(m.Accueil.Epns[0]);
+        var d = Assert.IsType<DossierViewModel>(m.Courant);
+        var signale = 0;
+        m.RetourCommand.CanExecuteChanged += (_, _) => signale++;
+        d.ImportEnCours = true;
+        Assert.False(m.RetourCommand.CanExecute(null));
+        Assert.False(m.ParametresCommand.CanExecute(null));
+        Assert.True(signale > 0);
+        d.ImportEnCours = false;
+        Assert.True(m.RetourCommand.CanExecute(null));
+    }
+
+    [Fact]
     public void Parametres_modifies_et_relus()
     {
         var m = Principal();

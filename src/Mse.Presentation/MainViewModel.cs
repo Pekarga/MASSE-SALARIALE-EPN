@@ -30,10 +30,28 @@ public partial class MainViewModel : ObservableObject
         _ => "Masse salariale des EPN : choisir un EPN",
     };
 
-    [RelayCommand]
+    /// <summary>Un import en cours tient le dossier ouvert : quitter perdrait la lecture déjà faite.</summary>
+    public bool PeutQuitter => Courant is not DossierViewModel { ImportEnCours: true };
+
+    partial void OnCourantChanged(object? oldValue, object newValue)
+    {
+        if (oldValue is DossierViewModel ancien) ancien.PropertyChanged -= SuivreImport;
+        if (newValue is DossierViewModel d) d.PropertyChanged += SuivreImport;
+        RetourCommand.NotifyCanExecuteChanged();
+        ParametresCommand.NotifyCanExecuteChanged();
+    }
+
+    void SuivreImport(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(DossierViewModel.ImportEnCours)) return;
+        RetourCommand.NotifyCanExecuteChanged();
+        ParametresCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand(CanExecute = nameof(PeutQuitter))]
     void Retour() => Courant = Accueil;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(PeutQuitter))]
     void Parametres()
     {
         var p = _parametres(Accueil.Exercice);
