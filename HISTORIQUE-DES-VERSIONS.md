@@ -1,0 +1,15 @@
+# Historique des versions
+
+Chaque livraison relève la version dans `Directory.Build.props` et ajoute ici une section du même numéro.
+
+## 1.0.0 (décembre 2026)
+
+Première version installable sous Windows.
+
+- Liste des 143 EPN du récap, recherche et ajout d'un EPN.
+- Import du dossier PDF scanné de l'EPN (lecture OCR intégrée, sans connexion internet) : agents, bulletins, actes de promotion, projet de budget, état SIGOBE.
+- Contrôle de l'import à l'écran, page scannée à côté ; les montants douteux sont signalés, jamais devinés ; rien n'entre dans le calcul avant validation.
+- Calcul des glissements catégoriels (ancien indice du bulletin, nouvel indice de l'acte, point d'indice 233,456), retraites et décès de l'année, autres primes, budget par compte.
+- Récap et fiche budget en Excel et en PDF.
+- Taux de l'exercice modifiables (point d'indice, charges).
+- Base de données locale dans `%LOCALAPPDATA%\MasseSalarialeEpn`, conservée à la désinstallation.
