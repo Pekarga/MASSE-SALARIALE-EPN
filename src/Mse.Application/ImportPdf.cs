@@ -26,7 +26,7 @@ public sealed class ImportPdf(IMoteurOcr ocr)
                 else
                 {
                     try { page = ocr.Lire(image); }
-                    catch (Exception e) when (e is not OperationCanceledException and not OutOfMemoryException)
+                    catch (Exception e) when (e is not OperationCanceledException and not OutOfMemoryException and not OcrIndisponibleException)
                     { page = new PageLue(image.Numero, 0, []); }
                 }
                 lues.Add(page);

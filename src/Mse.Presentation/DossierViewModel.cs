@@ -43,6 +43,10 @@ public partial class DossierViewModel : ObservableObject
     public ParametresExercice Parametres { get; private set; }
 
     [ObservableProperty] private Etape _etape = Etape.Import;
+
+    /// <summary>Onglet sélectionné : les onglets suivent l'ordre de <see cref="Etape"/>.</summary>
+    public int EtapeIndex { get => (int)Etape; set => Etape = (Etape)value; }
+    partial void OnEtapeChanged(Etape value) => OnPropertyChanged(nameof(EtapeIndex));
     [ObservableProperty] private ControleImportViewModel? _controle;
     [ObservableProperty] private bool _importEnCours;
     [ObservableProperty] private string _progression = "";
@@ -161,6 +165,7 @@ public partial class DossierViewModel : ObservableObject
             Etape = Etape.Controle;
         }
         catch (OperationCanceledException) { Progression = "Import annulé."; }
+        catch (Mse.Import.Ocr.OcrIndisponibleException e) { _dialogues.Erreur(e.Message); }
         catch (Exception e) when (e is IOException or InvalidOperationException or UnauthorizedAccessException)
         {
             _dialogues.Erreur($"Le fichier n'a pas pu être lu : {e.Message}");

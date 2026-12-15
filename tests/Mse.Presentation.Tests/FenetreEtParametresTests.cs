@@ -1,0 +1,46 @@
+using Mse.Calcul;
+
+namespace Mse.Presentation.Tests;
+
+public class FenetreEtParametresTests : Base
+{
+    MainViewModel Principal() =>
+        new(new AccueilViewModel(Depot, d => new DossierViewModel(Depot, d, null, Dialogues)), a => new ParametresViewModel(Depot, a));
+
+    [Fact]
+    public void Ouvrir_un_dossier_puis_revenir_a_la_liste()
+    {
+        Depot.AjouterEpn("CIT", "Côte d'Ivoire Tourisme", "", "", "EPIC");
+        var m = Principal();
+        Assert.IsType<AccueilViewModel>(m.Courant);
+        m.Accueil.OuvrirCommand.Execute(m.Accueil.Epns[0]);
+        Assert.IsType<DossierViewModel>(m.Courant);
+        Assert.Contains("CIT", m.Titre);
+        m.RetourCommand.Execute(null);
+        Assert.IsType<AccueilViewModel>(m.Courant);
+    }
+
+    [Fact]
+    public void Parametres_modifies_et_relus()
+    {
+        var m = Principal();
+        m.ParametresCommand.Execute(null);
+        var p = Assert.IsType<ParametresViewModel>(m.Courant);
+        Assert.Equal(233.456m, p.PointIndice);
+        Assert.Equal(15m, p.TauxResidence); // affiché en %
+        p.PointIndice = 240m;
+        p.TauxResidence = 16m;
+        p.EnregistrerCommand.Execute(null);
+        Assert.IsType<AccueilViewModel>(m.Courant);
+        Assert.Equal(240m, Depot.Parametres(2027).PointIndice);
+        Assert.Equal(0.16m, Depot.Parametres(2027).TauxResidence);
+    }
+
+    [Fact]
+    public void Etape_et_onglet_synchronises()
+    {
+        var d = OuvrirCit();
+        d.EtapeIndex = 5;
+        Assert.Equal(Etape.Budget, d.Etape);
+    }
+}
