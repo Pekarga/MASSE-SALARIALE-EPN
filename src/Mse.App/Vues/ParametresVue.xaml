@@ -1,0 +1,36 @@
+<UserControl x:Class="Mse.App.Vues.ParametresVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Trait}" BorderThickness="1" Padding="20"
+            HorizontalAlignment="Left" Width="520">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Titre}" Text="{Binding Annee, StringFormat='Paramètres de l’exercice {0}'}"/>
+            <TextBlock Style="{StaticResource Aide}" Text="Les taux s'écrivent en pourcentage (15 pour 15 %). Ils s'appliquent à tous les EPN de l'exercice."/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Valeur du point d'indice (FCFA par mois)"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding PointIndice, ValidatesOnExceptions=True}"/>
+                <TextBlock Grid.Row="1" Text="Indemnité de résidence (%)"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TauxResidence, ValidatesOnExceptions=True}"/>
+                <TextBlock Grid.Row="2" Text="CGRAE part patronale (%)"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TauxCgraePatronal, ValidatesOnExceptions=True}"/>
+                <TextBlock Grid.Row="3" Text="CGRAE part salarié (%)"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding TauxCgraeSalarie, ValidatesOnExceptions=True}"/>
+                <TextBlock Grid.Row="4" Text="Impôt part patronale, IS (%)"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding TauxIs, ValidatesOnExceptions=True}"/>
+                <TextBlock Grid.Row="5" Text="Taxe d'apprentissage, TA (%)"/>
+                <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding TauxTa, ValidatesOnExceptions=True}"/>
+                <TextBlock Grid.Row="6" Text="Taxe formation continue, TFPC (%)"/>
+                <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding TauxTfpc, ValidatesOnExceptions=True}"/>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button Style="{StaticResource BoutonPrincipal}" Content="Enregistrer" Command="{Binding EnregistrerCommand}"/>
+                <Button Content="Reprendre les valeurs 2027" Command="{Binding ValeursDe2027Command}"/>
+                <Button Content="Annuler" Command="{Binding AnnulerCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

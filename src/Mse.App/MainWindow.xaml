@@ -1,0 +1,26 @@
+<Window x:Class="Mse.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="clr-namespace:Mse.Presentation;assembly=Mse.Presentation"
+        xmlns:v="clr-namespace:Mse.App.Vues"
+        Title="Masse salariale EPN" Width="1360" Height="820" WindowStartupLocation="CenterScreen"
+        Style="{StaticResource {x:Type Window}}">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type p:AccueilViewModel}"><v:AccueilVue/></DataTemplate>
+        <DataTemplate DataType="{x:Type p:DossierViewModel}"><v:DossierVue/></DataTemplate>
+        <DataTemplate DataType="{x:Type p:ParametresViewModel}"><v:ParametresVue/></DataTemplate>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Marine}" Padding="16,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Paramètres de l'exercice" Command="{Binding ParametresCommand}"
+                        Visibility="{Binding HorsAccueil, Converter={StaticResource Visible}, ConverterParameter=inverse}"/>
+                <Button DockPanel.Dock="Left" Content="← Liste des EPN" Command="{Binding RetourCommand}"
+                        Visibility="{Binding HorsAccueil, Converter={StaticResource Visible}}"/>
+                <TextBlock Text="{Binding Titre}" Foreground="White" FontSize="16" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="8,0"/>
+            </DockPanel>
+        </Border>
+        <ContentControl Content="{Binding Courant}" Margin="16"/>
+    </DockPanel>
+</Window>

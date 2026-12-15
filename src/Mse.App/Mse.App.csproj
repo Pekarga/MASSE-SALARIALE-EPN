@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>MasseSalarialeEpn</AssemblyName>
+    <RootNamespace>Mse.App</RootNamespace>
+    <Product>Masse salariale EPN</Product>
+    <Title>Masse salariale EPN</Title>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mse.Presentation\Mse.Presentation.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,49 @@
+<UserControl x:Class="Mse.App.Vues.AccueilVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel Margin="0,0,16,0">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Choisir l'EPN"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                    <TextBlock Text="Exercice" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                    <TextBox Width="70" Text="{Binding Exercice, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <TextBox x:Name="Recherche" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Rechercher par sigle, nom ou ministère"/>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Aide}"
+                       Text="Double-cliquez sur un EPN pour ouvrir son dossier. Les données restent enregistrées sur ce poste."/>
+            <DataGrid x:Name="Liste" ItemsSource="{Binding Epns}" IsReadOnly="True" MouseDoubleClick="Liste_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Sigle" Binding="{Binding Sigle}" Width="120"/>
+                    <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*"/>
+                    <DataGridTextColumn Header="Ministère (section)" Binding="{Binding Section}" Width="2*"/>
+                    <DataGridTextColumn Header="Programme" Binding="{Binding Programme}" Width="*"/>
+                    <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="70"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <Border Grid.Column="1" Background="{StaticResource Surface}" BorderBrush="{StaticResource Trait}" BorderThickness="1" Padding="16">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Titre}" Text="Ajouter un EPN"/>
+                <TextBlock Text="Sigle"/>
+                <TextBox Text="{Binding NouveauSigle, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Nom"/>
+                <TextBox Text="{Binding NouveauNom, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Ministère (section)"/>
+                <TextBox Text="{Binding NouvelleSection, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Programme"/>
+                <TextBox Text="{Binding NouveauProgramme, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Type"/>
+                <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding NouveauType}" Margin="0,0,0,12"/>
+                <Button Style="{StaticResource BoutonPrincipal}" Content="Ajouter et ouvrir" Command="{Binding AjouterEpnCommand}" HorizontalAlignment="Left"/>
+                <TextBlock Text="{Binding MessageErreur}" Foreground="{StaticResource Erreur}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
