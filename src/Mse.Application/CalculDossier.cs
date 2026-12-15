@@ -79,8 +79,10 @@ public static class CalculDossier
             if (budget.Any(x => x.Compte == b.Compte)) { erreurs.Add($"Budget : compte {b.Compte} saisi deux fois, seule la première ligne compte"); continue; }
             budget.Add(b.VersCalcul());
         }
-        var fiche = CalculFiche.Calculer(budget, Connus(parSortie, erreurs), Connus(parEntree, erreurs));
-        return new(glissements, sortants, primes, parSortie, parEntree, fiche, erreurs);
+        var sortiesConnues = Connus(parSortie, erreurs);
+        var entreesConnues = Connus(parEntree, erreurs);
+        var fiche = CalculFiche.Calculer(budget, sortiesConnues, entreesConnues);
+        return new(glissements, sortants, primes, sortiesConnues, entreesConnues, fiche, erreurs);
     }
 
     static string Qui(string matricule, string nom) => string.IsNullOrWhiteSpace(matricule) ? nom : $"{matricule} ({nom})";
@@ -98,7 +100,7 @@ public static class CalculDossier
     static IReadOnlyDictionary<string, MontantCompte> Connus(IReadOnlyDictionary<string, MontantCompte> m, List<string> erreurs)
     {
         foreach (var c in m.Keys.Where(c => PlanComptes.Trouver(c) is not { EstSousTotal: false }))
-            erreurs.Add($"Compte {c} absent de la fiche : montant non reporté");
+            erreurs.Add(c.Length == 0 ? "Compte non renseigné sur une ligne : montant non reporté" : $"Compte {c} absent de la fiche : montant non reporté");
         return m.Where(kv => PlanComptes.Trouver(kv.Key) is { EstSousTotal: false }).ToDictionary();
     }
 }

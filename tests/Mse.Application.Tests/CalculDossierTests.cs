@@ -65,4 +65,16 @@ public class CalculDossierTests
         Assert.Contains(r.Erreurs, e => e.Contains("999999"));
         Assert.NotEmpty(r.Fiche);
     }
+
+    [Fact]
+    public void Prime_sur_compte_vide_exclue_des_montants_par_compte()
+    {
+        var d = Dossier();
+        d.Primes.Add(new PrimeSaisie { Matricule = "400004D", Nom = "VIDE", Compte = "", AncienMontant = 0m, NouveauMontant = 10000m });
+        var r = CalculDossier.Calculer(d, ParametresExercice.Exercice2027);
+        Assert.DoesNotContain("", r.EntreesParCompte.Keys);
+        Assert.DoesNotContain("", r.SortiesParCompte.Keys);
+        Assert.NotEmpty(r.Erreurs);
+        Mse.Etats.ExportExcel.Recap(Path.GetTempFileName() + ".xlsx", "X", "X", 2027, r.SortiesParCompte, r.EntreesParCompte);
+    }
 }

@@ -47,6 +47,17 @@ public sealed class LigneGlissement(GlissementSaisi e, Action modifie) : LigneEd
     internal void Afficher(ResultatGlissement? r) { _r = r; OnPropertyChanged(nameof(Mois)); OnPropertyChanged(nameof(Rappel)); OnPropertyChanged(nameof(Encours)); OnPropertyChanged(nameof(Total)); }
 }
 
+static class Montants
+{
+    /// <summary>Montant écrit à la française (« 50 000 », « 50 000,50 ») ; null si douteux, jamais deviné.</summary>
+    public static decimal? Lire(string texte)
+    {
+        var t = texte.Replace('\u00A0', ' ').Replace('\u202F', ' ').Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(t, @"^\d{1,3}( ?\d{3})*(,\d{1,2})?$")) return null;
+        return decimal.Parse(t.Replace(" ", ""), System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.GetCultureInfo("fr-FR"));
+    }
+}
+
 public sealed class LigneSortie(SortieSaisie e, Action modifie) : LigneEditable(modifie)
 {
     public SortieSaisie Entite => e;
@@ -70,10 +81,9 @@ public sealed class LigneSortie(SortieSaisie e, Action modifie) : LigneEditable(
             foreach (var part in (value ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var kv = part.Split('=', 2, StringSplitOptions.TrimEntries);
-                var montant = kv.Length == 2 ? new string(kv[1].Where(char.IsAsciiDigit).ToArray()) : "";
-                if (kv.Length != 2 || kv[0].Length != 6 || !kv[0].All(char.IsAsciiDigit) || montant.Length == 0)
+                if (kv.Length != 2 || kv[0].Length != 6 || !kv[0].All(char.IsAsciiDigit) || Montants.Lire(kv[1]) is not { } montant)
                     throw new FormatException($"« {part} » : écrire « compte = montant », par exemple 663100 = 50 000.");
-                lues[kv[0]] = decimal.Parse(montant);
+                lues[kv[0]] = montant;
             }
             e.PrimesMensuelles = lues;
             OnPropertyChanged();
