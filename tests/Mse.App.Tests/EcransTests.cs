@@ -51,7 +51,7 @@ public class EcransTests
     {
         var cadre = new DispatcherFrame();
         Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => cadre.Continue = false);
-        Dispatcher.Run();
+        Dispatcher.PushFrame(cadre);
     }
 
     static void Capturer(Window f, string nom)
