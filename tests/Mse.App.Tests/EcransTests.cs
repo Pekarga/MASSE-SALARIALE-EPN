@@ -39,7 +39,6 @@ public class EcransTests
         {
             try { a(); }
             catch (Exception e) { erreur = e; }
-            finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
         });
         t.SetApartmentState(ApartmentState.STA);
         t.Start();
@@ -47,12 +46,8 @@ public class EcransTests
         if (erreur is not null) throw new Xunit.Sdk.XunitException(erreur.ToString());
     }
 
-    static void Vider()
-    {
-        var cadre = new DispatcherFrame();
-        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => cadre.Continue = false);
-        Dispatcher.PushFrame(cadre);
-    }
+    // Laisse WPF construire l'écran courant (une erreur XAML lève ici).
+    static void Vider() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 
     static void Capturer(Window f, string nom)
     {
