@@ -1,0 +1,67 @@
+using Mse.Calcul;
+using Mse.Import.Pieces;
+
+namespace Mse.Import.Tests;
+
+public class AssembleurDossierTests
+{
+    static PropositionImport Dossier() => AssembleurDossier.Assembler(
+    [
+        Fixtures.Page("projet-budget", 2),
+        Fixtures.Page("sigobe", 11),
+        Fixtures.Page("etat-glissements", 29),
+        Fixtures.Page("certificat-agent1", 32),
+        Fixtures.Page("acte-agent1", 35),
+        Fixtures.Page("bulletin-agent1", 36),
+        Fixtures.Page("courrier", 81),
+    ], ParametresExercice.Exercice2027);
+
+    [Fact]
+    public void Un_glissement_par_agent_de_l_etat()
+    {
+        var p = Dossier();
+        Assert.Equal(4, p.Glissements.Count);
+        var g = p.Glissements[0];
+        Assert.Equal("100001A", g.Agent.Matricule);
+        Assert.Equal(1380, g.Agent.AncienIndice);   // bulletin
+        Assert.Equal(1735, g.Agent.NouvelIndice);   // acte
+        Assert.Equal(42804m, g.Agent.Its);
+        Assert.Equal(370465m, g.Agent.BrutImposable);
+        Assert.Equal("A3", g.Agent.Categorie);
+        Assert.Equal(new DateOnly(2023, 9, 6), g.Agent.DateEffet); // certificat, l'acte étant illisible
+        Assert.Equal([32, 35, 36], g.Pages.Order());
+        Assert.DoesNotContain(g.Anomalies, a => a.Contains("introuvable") || a.Contains("écart"));
+    }
+
+    [Fact]
+    public void Pieces_manquantes_signalees()
+    {
+        var p = Dossier();
+        var g = p.Glissements.Single(x => x.Agent.Matricule == "100002E");
+        Assert.Contains(g.Anomalies, a => a.Contains("bulletin introuvable"));
+        Assert.Contains(g.Anomalies, a => a.Contains("acte introuvable"));
+        Assert.Equal(0, g.Agent.AncienIndice);
+    }
+
+    [Fact]
+    public void Budget_rempli_depuis_projet_et_sigobe()
+    {
+        var p = Dossier();
+        var b = p.Budget.Single(x => x.Compte == "629131");
+        Assert.Equal(7603461m, b.BudgetVote);
+        Assert.Equal(7603461m, b.BudgetActuel);
+        Assert.Equal(10920694m, b.DemandeEpn);
+        Assert.Equal(0m, b.Ajustement);
+        Assert.Equal(132500000m, p.Budget.Single(x => x.Compte == "665950").Execution);
+    }
+
+    [Fact]
+    public void Pages_classees_et_page_autre_ignoree()
+    {
+        var p = Dossier();
+        Assert.Contains((81, TypePiece.Autre), p.Pages);
+        Assert.Contains((2, TypePiece.ProjetBudget), p.Pages);
+        Assert.Contains((36, TypePiece.Bulletin), p.Pages);
+        Assert.Contains(p.Anomalies, a => a.Contains("648110"));
+    }
+}
