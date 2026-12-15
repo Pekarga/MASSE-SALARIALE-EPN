@@ -37,7 +37,9 @@ public static partial class Nombres
             {
                 texte += " " + mots[++i].Texte;
             }
-            res.Add((Montant(texte)!.Value, mots[debut].X));
+            // « 1238 487 » : un premier groupe de 4 chiffres collés par l'OCR reste un seul montant.
+            var valeur = Montant(texte) ?? Montant(texte.Replace(" ", ""));
+            if (valeur is not null) res.Add((valeur.Value, mots[debut].X));
             i++;
         }
         return res;
