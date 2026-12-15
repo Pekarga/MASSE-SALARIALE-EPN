@@ -70,3 +70,33 @@ public class VentilationTests
         Assert.Equal(PlanComptes.Fiche.Count, PlanComptes.Fiche.Select(l => l.Code).Distinct().Count());
     }
 }
+
+public class VentilationComptesBulletinTests
+{
+    [Theory]
+    [InlineData("663300", "663300-1")]
+    [InlineData("663500", "663500-1")]
+    [InlineData("663990", "663990-1")]
+    [InlineData("669900", "669900-1")]
+    [InlineData("663100", "663100")]
+    public void Compte_du_bulletin_vers_ligne_permanent(string bulletin, string fiche)
+        => Assert.Equal(fiche, Ventilation.ComptePermanent(bulletin));
+
+    [Fact]
+    public void Prime_de_sortie_sur_663300_va_sur_la_ligne_permanent()
+    {
+        var a = new AgentSortant("1", "X", "E", "A3", MotifSortie.Retraite, 12m, 0m, 0m, 0m,
+            new Dictionary<string, decimal> { ["663500"] = 10000m });
+        var c = Ventilation.Cumuler(Ventilation.Sortie(a, CalculSortie.Calculer(a, ParametresExercice.Exercice2027)));
+        Assert.Equal(120000m, c["663500-1"].Total);
+        Assert.False(c.ContainsKey("663500"));
+    }
+
+    [Fact]
+    public void Prime_saisie_sur_663990_va_sur_la_ligne_permanent()
+    {
+        var l = new LignePrime("1", "X", "663990", 0m, 10000m, null);
+        var c = Ventilation.Cumuler(Ventilation.Prime(l, CalculPrime.Calculer(l, ParametresExercice.Exercice2027)));
+        Assert.True(c.ContainsKey("663990-1"));
+    }
+}

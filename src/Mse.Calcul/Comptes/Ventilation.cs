@@ -33,6 +33,16 @@ public static class Ventilation
         };
     }
 
+    /// <summary>
+    /// Numéro de compte d'une prime du bulletin d'un fonctionnaire vers la ligne « personnel permanent » de la fiche
+    /// (663300, 663500, 663990 et 669900 y portent le suffixe « -1 »).
+    /// </summary>
+    public static string ComptePermanent(string compte) => compte switch
+    {
+        "663300" or "663500" or "663990" or "669900" => compte + "-1",
+        _ => compte,
+    };
+
     public static IEnumerable<MontantCompte> Glissement(AgentGlissement a, ResultatGlissement r)
     {
         MontantCompte M(string compte, Func<MontantsGlissement, decimal> champ) => new(compte, champ(r.Rappel), champ(r.Encours));
@@ -58,12 +68,12 @@ public static class Ventilation
         yield return new(CompteSolde(a.Categorie), 0m, r.SoldeNet);
         yield return new(Residence, 0m, r.ResidenceNette);
         foreach (var (compte, montant) in r.Primes)
-            yield return new(compte, 0m, montant);
+            yield return new(ComptePermanent(compte), 0m, montant);
     }
 
     public static IEnumerable<MontantCompte> Prime(LignePrime l, ResultatPrime r)
     {
-        yield return new(l.Compte, r.Rappel, r.Encours);
+        yield return new(ComptePermanent(l.Compte), r.Rappel, r.Encours);
     }
 
     public static IReadOnlyDictionary<string, MontantCompte> Cumuler(IEnumerable<MontantCompte> montants) =>

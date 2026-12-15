@@ -44,6 +44,9 @@ public static class ExportExcel
     public static void Recap(string chemin, string sigle, string nom, int annee,
         IReadOnlyDictionary<string, MontantCompte> sorties, IReadOnlyDictionary<string, MontantCompte> entrees)
     {
+        var inconnus = sorties.Keys.Concat(entrees.Keys).Where(c => PlanComptes.Trouver(c) is not { EstSousTotal: false }).Distinct().ToList();
+        if (inconnus.Count > 0)
+            throw new ArgumentException($"Compte(s) absent(s) de la fiche : {string.Join(", ", inconnus)}");
         using var wb = new XLWorkbook();
         var f = wb.Worksheets.Add($"Récap {annee}");
         Titre(f, $"{sigle} — {nom}", $"Récapitulatif des entrées et sorties {annee}");

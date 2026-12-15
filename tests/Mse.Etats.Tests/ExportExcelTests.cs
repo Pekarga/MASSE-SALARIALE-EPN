@@ -59,3 +59,11 @@ public sealed class ExportExcelTests : IDisposable
         Assert.DoesNotContain(f.CellsUsed(), c => c.HasFormula);
     }
 }
+
+public class ExportRecapComptesTests
+{
+    [Fact]
+    public void Recap_compte_hors_fiche_refuse()
+        => Assert.Throws<ArgumentException>(() => ExportExcel.Recap(Path.Combine(Path.GetTempPath(), $"r-{Guid.NewGuid():N}.xlsx"), "X", "X", 2027,
+            new Dictionary<string, MontantCompte> { ["999999"] = new("999999", 0m, 1m) }, new Dictionary<string, MontantCompte>()));
+}
