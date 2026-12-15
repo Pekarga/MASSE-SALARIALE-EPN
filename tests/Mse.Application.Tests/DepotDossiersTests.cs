@@ -1,3 +1,4 @@
+using Mse.Import;
 using Mse.Calcul;
 using Mse.Calcul.Fiche;
 using Mse.Calcul.Glissements;
@@ -47,7 +48,19 @@ public sealed class DepotDossiersTests : IDisposable
     }
 
     static AgentGlissement Agent(string m) => new(m, "AGENT", "", "A3", new DateOnly(2026, 7, 1), 1000, 1100, 40000m, 400000m);
-    static SaisieBudget Budget() => new("629131", 7_603_461m, 7_603_461m, 2_383_700m, 0m, 10_920_694m, null);
+    static BudgetLu Budget() => new("629131", 7_603_461m, 7_603_461m, 2_383_700m, 10_920_694m, []);
+
+    [Fact]
+    public void Montant_non_lu_ne_remplace_pas_la_valeur_saisie()
+    {
+        var epn = _depot.AjouterEpn("CIT", "Côte d'Ivoire Tourisme", "", "", "EPIC");
+        var d = _depot.Ouvrir(epn.Id, 2027);
+        AppliquerImport.Appliquer(d, [], [Budget()]);
+        AppliquerImport.Appliquer(d, [], [Budget() with { Execution = null, DemandeEpn = 11_000_000m }]);
+        var b = Assert.Single(d.Budget);
+        Assert.Equal(2_383_700m, b.Execution);
+        Assert.Equal(11_000_000m, b.DemandeEpn);
+    }
 
     [Fact]
     public void Reimport_remplace_l_import_et_garde_la_saisie()

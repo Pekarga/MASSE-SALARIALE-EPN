@@ -117,32 +117,41 @@ public static class AssembleurDossier
         return new(agent, pagesSource.Distinct().ToList(), anomalies);
     }
 
-    static List<SaisieBudget> Budget(List<(PageLue Page, TypePiece Type)> classees, List<string> anomalies)
+    static List<BudgetLu> Budget(List<(PageLue Page, TypePiece Type)> classees, List<string> anomalies)
     {
-        var vote = new Dictionary<string, decimal>();
-        var actuel = new Dictionary<string, decimal>();
-        var demande = new Dictionary<string, decimal>();
-        var execution = new Dictionary<string, decimal>();
+        var vote = new Dictionary<string, ValeurLue<decimal>>();
+        var actuel = new Dictionary<string, ValeurLue<decimal>>();
+        var demande = new Dictionary<string, ValeurLue<decimal>>();
+        var execution = new Dictionary<string, ValeurLue<decimal>>();
         foreach (var (page, type) in classees)
         {
             if (type == TypePiece.ProjetBudget)
             {
                 var pb = LecteurProjetBudget.Lire(page);
-                foreach (var m in pb.BudgetVote) vote[m.Compte] = m.Montant.Valeur;
-                foreach (var m in pb.BudgetActuel) actuel[m.Compte] = m.Montant.Valeur;
-                foreach (var m in pb.Demande) demande[m.Compte] = m.Montant.Valeur;
+                foreach (var m in pb.BudgetVote) vote[m.Compte] = m.Montant;
+                foreach (var m in pb.BudgetActuel) actuel[m.Compte] = m.Montant;
+                foreach (var m in pb.Demande) demande[m.Compte] = m.Montant;
                 anomalies.AddRange(pb.Anomalies.Select(a => $"Projet de budget p. {page.Numero} : {a}"));
             }
             else if (type == TypePiece.EtatSigobe)
             {
                 var s = LecteurSigobe.Lire(page);
-                foreach (var m in s.Execution) execution[m.Compte] = m.Montant.Valeur;
+                foreach (var m in s.Execution) execution[m.Compte] = m.Montant;
                 anomalies.AddRange(s.Anomalies.Select(a => $"État SIGOBE p. {page.Numero} : {a}"));
             }
         }
         var comptes = vote.Keys.Concat(actuel.Keys).Concat(demande.Keys).Concat(execution.Keys).Distinct();
-        return comptes.Select(c => new SaisieBudget(c,
-            vote.GetValueOrDefault(c), actuel.GetValueOrDefault(c), execution.GetValueOrDefault(c), 0m,
-            demande.GetValueOrDefault(c), null)).ToList();
+        return comptes.Select(c =>
+        {
+            var notes = new List<string>();
+            decimal? Lu(Dictionary<string, ValeurLue<decimal>> d, string quoi)
+            {
+                if (!d.TryGetValue(c, out var v)) { notes.Add($"{quoi} non lu(e)"); return null; }
+                if (v.Anomalie is { } an) notes.Add($"{quoi} : {an}");
+                return v.Valeur;
+            }
+            return new BudgetLu(c, Lu(vote, "budget voté"), Lu(actuel, "budget actuel"), Lu(execution, "exécution"),
+                Lu(demande, "demande"), notes);
+        }).ToList();
     }
 }

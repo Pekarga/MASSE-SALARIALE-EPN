@@ -51,8 +51,26 @@ public class AssembleurDossierTests
         Assert.Equal(7603461m, b.BudgetVote);
         Assert.Equal(7603461m, b.BudgetActuel);
         Assert.Equal(10920694m, b.DemandeEpn);
-        Assert.Equal(0m, b.Ajustement);
         Assert.Equal(132500000m, p.Budget.Single(x => x.Compte == "665950").Execution);
+    }
+
+    [Fact]
+    public void Montant_de_budget_illisible_non_lu_et_signale()
+    {
+        var b = Dossier().Budget.Single(x => x.Compte == "664310");
+        Assert.Null(b.DemandeEpn);
+        Assert.Contains(b.Anomalies, a => a.Contains("demande"));
+        Assert.True(b.AVerifier);
+    }
+
+    [Fact]
+    public void Sans_etat_sigobe_l_execution_reste_non_lue()
+    {
+        var p = AssembleurDossier.Assembler([Fixtures.Page("projet-budget", 2)], ParametresExercice.Exercice2027);
+        var b = p.Budget.Single(x => x.Compte == "629131");
+        Assert.Null(b.Execution);
+        Assert.Equal(7603461m, b.BudgetVote);
+        Assert.Contains(b.Anomalies, a => a.Contains("exécution"));
     }
 
     [Fact]

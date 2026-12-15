@@ -43,15 +43,17 @@ public partial class LigneControleGlissement : ObservableObject
         DateEffet is { } d ? DateOnly.FromDateTime(d) : null, AncienIndice, NouvelIndice, Its, BrutImposable);
 }
 
-/// <summary>Une ligne de budget lue dans le projet de l'EPN et l'état SIGOBE.</summary>
-public partial class LigneControleBudget(SaisieBudget b) : ObservableObject
+/// <summary>Une ligne de budget lue dans le projet de l'EPN et l'état SIGOBE ; case vide = montant non lu.</summary>
+public partial class LigneControleBudget(BudgetLu b) : ObservableObject
 {
     public string Compte { get; } = b.Compte;
-    [ObservableProperty] private decimal _budgetVote = b.BudgetVote;
-    [ObservableProperty] private decimal _budgetActuel = b.BudgetActuel;
-    [ObservableProperty] private decimal _execution = b.Execution;
-    [ObservableProperty] private decimal _demandeEpn = b.DemandeEpn;
-    public SaisieBudget VersSaisie() => new(Compte, BudgetVote, BudgetActuel, Execution, 0m, DemandeEpn, null);
+    [ObservableProperty] private decimal? _budgetVote = b.BudgetVote;
+    [ObservableProperty] private decimal? _budgetActuel = b.BudgetActuel;
+    [ObservableProperty] private decimal? _execution = b.Execution;
+    [ObservableProperty] private decimal? _demandeEpn = b.DemandeEpn;
+    public bool AVerifier => b.AVerifier;
+    public string TexteAnomalies => string.Join(" ; ", b.Anomalies);
+    public BudgetLu VersLu() => b with { BudgetVote = BudgetVote, BudgetActuel = BudgetActuel, Execution = Execution, DemandeEpn = DemandeEpn };
 }
 
 /// <summary>
@@ -61,10 +63,10 @@ public partial class LigneControleBudget(SaisieBudget b) : ObservableObject
 public partial class ControleImportViewModel : ObservableObject
 {
     readonly IReadOnlyList<PageImage> _pages;
-    readonly Action<IEnumerable<AgentGlissement>, IEnumerable<SaisieBudget>> _valider;
+    readonly Action<IEnumerable<AgentGlissement>, IEnumerable<BudgetLu>> _valider;
 
     public ControleImportViewModel(PropositionImport p, IReadOnlyList<PageImage> pages,
-        Action<IEnumerable<AgentGlissement>, IEnumerable<SaisieBudget>> valider)
+        Action<IEnumerable<AgentGlissement>, IEnumerable<BudgetLu>> valider)
     {
         (_pages, _valider) = (pages, valider);
         foreach (var g in p.Glissements) Glissements.Add(new LigneControleGlissement(g, Actualiser));
@@ -113,7 +115,7 @@ public partial class ControleImportViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(PeutValider))]
-    void Valider() => _valider(Glissements.Select(l => l.VersAgent()).ToList(), Budget.Select(b => b.VersSaisie()).ToList());
+    void Valider() => _valider(Glissements.Select(l => l.VersAgent()).ToList(), Budget.Select(b => b.VersLu()).ToList());
 
     [RelayCommand]
     void RetirerLigne(LigneControleGlissement? l)

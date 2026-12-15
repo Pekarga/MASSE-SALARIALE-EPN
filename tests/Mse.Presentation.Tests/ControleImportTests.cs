@@ -20,7 +20,7 @@ public class ControleImportTests : Base
         new[] { 2, 11, 29, 32, 35, 36, 81 }.Select(n => new PageImage(n, [(byte)n], false, null)).ToList();
 
     List<AgentGlissement>? _valides;
-    List<SaisieBudget>? _budget;
+    List<BudgetLu>? _budget;
     ControleImportViewModel Vm() => new(Proposition(), Images(), (g, b) => { _valides = g.ToList(); _budget = b.ToList(); });
 
     [Fact]

@@ -1,6 +1,7 @@
 using Mse.Calcul.Fiche;
 using Mse.Calcul.Glissements;
 using Mse.Donnees;
+using Mse.Import;
 
 namespace Mse.Application;
 
@@ -11,9 +12,9 @@ public static class AppliquerImport
 
     /// <summary>
     /// Les glissements d'un import précédent sont remplacés ; ceux saisis à la main restent. Pour le budget, voté,
-    /// actuel, exécution et demande sont mis à jour ; ajustement et observation saisis restent.
+    /// actuel, exécution et demande lus sont mis à jour (un montant non lu laisse la valeur en place) ; ajustement et observation saisis restent.
     /// </summary>
-    public static void Appliquer(DossierEpn d, IEnumerable<AgentGlissement> glissementsValides, IEnumerable<SaisieBudget> budgetValide)
+    public static void Appliquer(DossierEpn d, IEnumerable<AgentGlissement> glissementsValides, IEnumerable<BudgetLu> budgetValide)
     {
         d.Glissements.RemoveAll(g => g.Origine == OrigineImport);
         foreach (var a in glissementsValides)
@@ -28,7 +29,10 @@ public static class AppliquerImport
         {
             var b = d.Budget.FirstOrDefault(x => x.Compte == s.Compte);
             if (b is null) d.Budget.Add(b = new BudgetSaisi { Compte = s.Compte });
-            (b.BudgetVote, b.BudgetActuel, b.Execution, b.DemandeEpn) = (s.BudgetVote, s.BudgetActuel, s.Execution, s.DemandeEpn);
+            if (s.BudgetVote is { } vote) b.BudgetVote = vote;
+            if (s.BudgetActuel is { } actuel) b.BudgetActuel = actuel;
+            if (s.Execution is { } execution) b.Execution = execution;
+            if (s.DemandeEpn is { } demande) b.DemandeEpn = demande;
         }
     }
 }

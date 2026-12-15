@@ -56,12 +56,23 @@
                 <TextBlock Grid.Row="1" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#7A4B00" Text="{Binding LigneChoisie.TexteAnomalies}"/>
                 <TextBlock Grid.Row="2" Style="{StaticResource Titre}" FontSize="15" Margin="0,10,0,4" Text="Budget lu (projet de l'EPN et état SIGOBE)"/>
                 <DataGrid Grid.Row="3" ItemsSource="{Binding Budget}">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="ToolTip" Value="{Binding TexteAnomalies}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AVerifier}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AVerifier}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Compte" Binding="{Binding Compte}" IsReadOnly="True" Width="80"/>
-                        <DataGridTextColumn Header="Budget voté" Binding="{Binding BudgetVote, StringFormat=N0, ValidatesOnExceptions=True}" Width="*"/>
-                        <DataGridTextColumn Header="Budget actuel" Binding="{Binding BudgetActuel, StringFormat=N0, ValidatesOnExceptions=True}" Width="*"/>
-                        <DataGridTextColumn Header="Exécution" Binding="{Binding Execution, StringFormat=N0, ValidatesOnExceptions=True}" Width="*"/>
-                        <DataGridTextColumn Header="Demande de l'EPN" Binding="{Binding DemandeEpn, StringFormat=N0, ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Budget voté" Binding="{Binding BudgetVote, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Budget actuel" Binding="{Binding BudgetActuel, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Exécution" Binding="{Binding Execution, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Demande de l'EPN" Binding="{Binding DemandeEpn, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="À vérifier" Binding="{Binding TexteAnomalies}" IsReadOnly="True" Width="2*"/>
                     </DataGrid.Columns>
                 </DataGrid>
                 <Expander Grid.Row="4" Header="Autres points relevés à la lecture et pages du dossier" Margin="0,8,0,0">

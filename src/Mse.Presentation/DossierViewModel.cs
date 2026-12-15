@@ -181,7 +181,7 @@ public partial class DossierViewModel : ObservableObject
     [RelayCommand]
     void AnnulerImport() => _annulation?.Cancel();
 
-    void ValiderImport(IEnumerable<Mse.Calcul.Glissements.AgentGlissement> glissements, IEnumerable<SaisieBudget> budget)
+    void ValiderImport(IEnumerable<Mse.Calcul.Glissements.AgentGlissement> glissements, IEnumerable<Mse.Import.BudgetLu> budget)
     {
         AppliquerImport.Appliquer(_d, glissements, budget);
         _chargement = true;
