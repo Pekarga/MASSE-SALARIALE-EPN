@@ -87,9 +87,14 @@ public class EcransTests
             Capturer(f, "2-parametres");
             vm.RetourCommand.Execute(null);
 
-            vm.Accueil.NouveauSigle = "CIT";
-            vm.Accueil.NouveauNom = "Côte d'Ivoire Tourisme";
-            vm.Accueil.AjouterEpnCommand.Execute(null);
+            // CIT figure dans le référentiel des 143 EPN ; sinon on l'ajoute.
+            if (!vm.Accueil.Epns.Any(e => e.Sigle == "CIT"))
+            {
+                vm.Accueil.NouveauSigle = "CIT";
+                vm.Accueil.NouveauNom = "Côte d'Ivoire Tourisme";
+                vm.Accueil.AjouterEpnCommand.Execute(null);
+            }
+            vm.Accueil.OuvrirCommand.Execute(vm.Accueil.Epns.First(e => e.Sigle == "CIT"));
             var d = Assert.IsType<DossierViewModel>(vm.Courant);
 
             // Proposition d'import construite depuis les extraits OCR du dossier CIT (plan 2).
