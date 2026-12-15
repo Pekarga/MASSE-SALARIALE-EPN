@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Mse.Calcul/Mse.Calcul.csproj" />
+    <Project Path="src/Mse.Donnees/Mse.Donnees.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Mse.Calcul.Tests/Mse.Calcul.Tests.csproj" />
+    <Project Path="tests/Mse.Donnees.Tests/Mse.Donnees.Tests.csproj" />
   </Folder>
 </Solution>
