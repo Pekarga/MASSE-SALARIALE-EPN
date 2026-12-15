@@ -41,36 +41,47 @@ public static partial class LecteurEtatGlissements
         int xSolde = soldes[1];
         int xFinSolde = entete.Where(e => e.X > xSolde + 60 && e.T != "DE").Select(e => e.X).DefaultIfEmpty(xSolde + 200).Min();
 
-        var blocs = new List<List<Brute>> { new() };
-        var sousTotaux = new List<decimal?>();
+        // Bloc 0 : ancien indice ; bloc 1 : nouvel indice (une page peut commencer directement au bloc 1).
+        var blocs = new List<Brute>[] { [], [] };
+        var sousTotaux = new decimal?[2];
+        var sousTotalVu = new bool[2];
+        int iBloc = 0;
         foreach (var l in lignes.Skip(iEntete + 1))
         {
             var t = Classement.Normaliser(l.Texte);
-            if (t.Contains("NOUVEAU INDICE")) { if (blocs[^1].Count > 0) blocs.Add([]); continue; }
+            if (t.Contains("NOUVEAU INDICE")) { iBloc = 1; continue; }
             var debut = Classement.Normaliser(l.Mots[0].Texte);
             var solde = Colonnes.Montant(l, xSolde - 40, xFinSolde - 10);
             if (SousTotal().IsMatch(debut) || l.Mots.Take(3).Any(m => SousTotal().IsMatch(Classement.Normaliser(m.Texte))))
             {
-                sousTotaux.Add(solde.Etat == EtatCellule.Lue ? solde.Valeur : null);
+                sousTotaux[iBloc] = solde.Etat == EtatCellule.Lue ? solde.Valeur : null;
+                sousTotalVu[iBloc] = true;
                 continue;
             }
             var cat = l.Mots.FirstOrDefault(m => m.X >= xCat - 10 && m.X < soldes[0] - 10 && FormeCategorie().IsMatch(m.Texte.Trim('|', '[', ']')));
-            if (cat is null) continue;
             var texteMat = string.Join(' ', l.Mots.Where(m => m.X >= xMat - 40 && m.X < xCat - 10).Select(m => m.Texte));
             var mat = Matricules.Normaliser(texteMat);
+            if (cat is null)
+            {
+                // Une ligne d'agent (matricule ou solde lisible) sans catégorie lisible ne doit pas disparaître sans trace.
+                if (mat is not null || solde.Etat == EtatCellule.Lue)
+                    anomalies.Add($"Ligne « {l.Texte} » : catégorie illisible, ligne non reprise");
+                continue;
+            }
             var nom = string.Join(' ', l.Mots.Where(m => m.X < xMat - 40)
                 .Select(m => Regex.Replace(Classement.Normaliser(m.Texte), @"[^A-Z\-]", "").Trim('-'))
                 .Where(s => s.Length > 0));
-            blocs[^1].Add(new(
+            blocs[iBloc].Add(new(
                 mat is null ? ValeurLue<string>.Absente(n, $"Matricule illisible (« {texteMat} »)") : new(mat, n, l.Mots.Average(m => m.Confiance), null),
                 nom, cat.Texte.Trim('|', '[', ']'),
                 solde.Etat == EtatCellule.Lue ? solde.Valeur : null));
         }
 
         var anciens = blocs[0];
-        var nouveaux = blocs.Count > 1 ? blocs[1] : [];
-        for (int b = 0; b < Math.Min(blocs.Count, sousTotaux.Count); b++)
+        var nouveaux = blocs[1];
+        for (int b = 0; b < 2; b++)
         {
+            if (!sousTotalVu[b] || blocs[b].Count == 0) continue;
             var somme = blocs[b].Sum(x => x.Solde ?? 0);
             string bloc = b == 0 ? "ancien" : "nouveau";
             if (sousTotaux[b] is null) anomalies.Add($"Sous-total {bloc} illisible");

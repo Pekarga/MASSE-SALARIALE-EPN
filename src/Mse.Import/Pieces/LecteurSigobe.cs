@@ -35,21 +35,25 @@ public static partial class LecteurSigobe
         int xFin = entete.Mots.Where(m => m.X > col.X + col.Largeur).Select(m => m.X).DefaultIfEmpty(col.X + 2 * col.Largeur).Min();
 
         var execution = new List<MontantLu>();
-        bool personnel = false;
+        bool personnel = false, personnelVu = false;
+        int lignesPersonnel = 0;
         foreach (var l in lignes)
         {
             var t = Classement.Normaliser(l.Texte);
             var premier = l.Mots[0].Texte.Trim('|', '[', ']');
-            if (Regex.IsMatch(t, @"^\d\s+PERSONNEL\b")) { personnel = true; continue; }
+            if (Regex.IsMatch(t, @"^\d\s+PERSONNEL\b")) { personnel = personnelVu = true; continue; }
             if (Regex.IsMatch(t, @"^\d\s+[A-Z]")) personnel = false; // « 2 Biens et services », etc.
             if (!personnel || !CodeSix().IsMatch(premier)) continue;
 
+            lignesPersonnel++;
             var compte = ComptesLus.VersFiche(premier);
             if (compte is null) { anomalies.Add($"Compte SIGOBE {premier} absent de la fiche budget"); continue; }
             var c = Colonnes.Montant(l, col.X - 40, xFin - 10);
             if (c.Etat == EtatCellule.Lue) execution.Add(new(compte, new ValeurLue<decimal>(c.Valeur, n, c.Confiance, null)));
             else anomalies.Add($"{premier} : exécution {(c.Etat == EtatCellule.Illisible ? "illisible" : "absente")} (page {n})");
         }
+        if (!personnelVu) anomalies.Add($"Section « 1 Personnel » introuvable (page {n}) : exécution non lue");
+        else if (lignesPersonnel == 0) anomalies.Add($"Section « 1 Personnel » sans compte lisible (page {n})");
         return new(execution, date, anomalies);
     }
 }

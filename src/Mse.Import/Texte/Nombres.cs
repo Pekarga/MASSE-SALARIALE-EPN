@@ -21,9 +21,13 @@ public static partial class Nombres
     /// Montants d'une ligne : un mot numérique suivi de groupes de 3 chiffres proches (écart &lt; 0,8 × hauteur)
     /// forme un seul montant. Les mots non numériques séparent les montants.
     /// </summary>
-    public static IReadOnlyList<(decimal Valeur, int X)> MontantsDe(LigneMots ligne)
+    public static IReadOnlyList<(decimal Valeur, int X)> MontantsDe(LigneMots ligne) =>
+        MontantsDetailles(ligne).Select(m => (m.Valeur, m.X)).ToList();
+
+    /// <summary>Comme <see cref="MontantsDe"/>, avec les mots qui composent chaque montant.</summary>
+    public static IReadOnlyList<(decimal Valeur, int X, IReadOnlyList<MotLu> Mots)> MontantsDetailles(LigneMots ligne)
     {
-        var res = new List<(decimal, int)>();
+        var res = new List<(decimal, int, IReadOnlyList<MotLu>)>();
         var mots = ligne.Mots;
         int i = 0;
         while (i < mots.Count)
@@ -39,7 +43,7 @@ public static partial class Nombres
             }
             // « 1238 487 » : un premier groupe de 4 chiffres collés par l'OCR reste un seul montant.
             var valeur = Montant(texte) ?? Montant(texte.Replace(" ", ""));
-            if (valeur is not null) res.Add((valeur.Value, mots[debut].X));
+            if (valeur is not null) res.Add((valeur.Value, mots[debut].X, mots.Skip(debut).Take(i - debut + 1).ToList()));
             i++;
         }
         return res;

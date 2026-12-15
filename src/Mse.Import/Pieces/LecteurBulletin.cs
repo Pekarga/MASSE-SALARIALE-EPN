@@ -22,7 +22,7 @@ public static partial class LecteurBulletin
     [GeneratedRegex(@"INDICE\s*:?\s*(\d{3,4})\b")] private static partial Regex Indice();
     [GeneratedRegex(@"\b(MLLE|MME|MR|M\.)\s+(.+)$")] private static partial Regex Civilite();
     [GeneratedRegex(@"^\W*(\d{3})\b")] private static partial Regex CodePoste();
-    [GeneratedRegex(@"BRUT IMPOSABLE\s*:?\s*([\d .]+)")] private static partial Regex BrutImposable();
+    [GeneratedRegex(@"BRUT IMPOSABLE\s*:?\s*([^|:]+)")] private static partial Regex BrutImposable();
 
     public static BulletinLu Lire(PageLue page)
     {
@@ -43,17 +43,18 @@ public static partial class LecteurBulletin
             ? Regex.Replace(m.Groups[2].Value, @"[^A-Z\- ]", "").Trim() : null);
         var categorie = Chercher("Catégorie", t => Categorie().Match(t) is { Success: true } m ? m.Groups[1].Value : null);
         var indice = Chercher<int?>("Indice", t => Indice().Match(t) is { Success: true } m ? int.Parse(m.Groups[1].Value) : null);
-        var brut = Chercher<decimal?>("Brut imposable", t => BrutImposable().Match(t) is { Success: true } m ? Nombres.Montant(m.Groups[1].Value.Trim()) : null);
+        // Tout le texte jusqu'au séparateur : une lettre dans le nombre (« 37O465 ») le rend illisible au lieu de le tronquer.
+        var brut = Chercher<decimal?>("Brut imposable", t => BrutImposable().Match(t) is { Success: true } m ? Nombres.Montant(m.Groups[1].Value.Trim().TrimEnd('.')) : null);
 
         ValeurLue<decimal> solde = ValeurLue<decimal>.Absente(n, "Solde de base illisible"), its = ValeurLue<decimal>.Absente(n, "ITS illisible");
         var primes = new Dictionary<string, decimal>();
-        foreach (var (code, mot) in MontantsParPoste(page))
+        foreach (var (code, cellule) in MontantsParPoste(page))
         {
             bool connu = PostesBulletin.Comptes.ContainsKey(code) || PostesBulletin.Controle.Contains(code);
             if (!connu) { anomalies.Add($"Poste {code} non reconnu"); continue; }
-            var montant = mot is null ? null : Nombres.Montant(mot.Texte.Trim('|', '.', ',', ';', ')', '(', '!'));
-            if (montant is null) { anomalies.Add($"Poste {code} : montant illisible"); continue; }
-            var v = new ValeurLue<decimal>(montant.Value, n, mot!.Confiance, null);
+            if (cellule.Etat != EtatCellule.Lue) { anomalies.Add($"Poste {code} : montant illisible"); continue; }
+            decimal? montant = cellule.Valeur;
+            var v = new ValeurLue<decimal>(montant.Value, n, cellule.Confiance, null);
             if (code == PostesBulletin.SoldeBase) solde = v;
             else if (code == PostesBulletin.Its) its = v;
             else if (PostesBulletin.Comptes.TryGetValue(code, out var compte)) primes[compte] = montant.Value;
@@ -68,37 +69,39 @@ public static partial class LecteurBulletin
     }
 
     /// <summary>
-    /// Associe chaque code poste (colonne de gauche) au montant le plus proche dans les colonnes Gains/Retenues.
-    /// Le scan étant souvent de biais, un montant appartient au dernier code situé au-dessus de son centre
-    /// (tolérance d'une demi-hauteur). Un code sans montant donne null (montant absent ou illisible).
+    /// Associe chaque code poste (colonne de gauche) aux mots des colonnes Gains/Retenues qui lui appartiennent.
+    /// La page est d'abord redressée (scan de biais), puis chaque mot va au code le plus proche verticalement. Les mots d'un même code sont lus ensemble : « 42 » + « 804 » = 42 804 ; deux montants ou du
+    /// texte en plus = illisible.
     /// </summary>
-    static IEnumerable<(string Code, MotLu? Montant)> MontantsParPoste(PageLue page)
+    static IEnumerable<(string Code, Cellule Montant)> MontantsParPoste(PageLue page)
     {
-        var mots = page.Mots;
+        var mots = Redressement.Redresser(page.Mots);
         if (mots.Count == 0) yield break;
         float largeur = mots.Max(m => m.X + m.Largeur);
         var codes = mots.Where(m => m.X < largeur * 0.2f && Regex.IsMatch(m.Texte.Trim('|', '.'), @"^\d{3}$"))
                         .OrderBy(m => m.CentreY).ToList();
-        // On ne garde que le bloc de codes contigus qui commence au solde de base.
         int debut = codes.FindIndex(c => c.Texte.Trim('|', '.') == PostesBulletin.SoldeBase);
         if (debut < 0) yield break;
         var bloc = new List<MotLu> { codes[debut] };
         for (int i = debut + 1; i < codes.Count && codes[i].CentreY - bloc[^1].CentreY < 3 * codes[i].Hauteur; i++) bloc.Add(codes[i]);
 
-        float minX = bloc.Min(c => c.X) + largeur * 0.4f, ecart = (float)bloc.Average(c => c.Hauteur) * 0.5f;
+        // Colonnes Gains et Retenues : à droite de l'en-tête « Gains » (à défaut, au-delà de 55 % de la largeur).
+        var gains = mots.FirstOrDefault(m => Classement.Normaliser(m.Texte) == "GAINS" && m.CentreY < bloc[0].CentreY);
+        float minX = gains is not null ? gains.X - 40 : largeur * 0.55f;
+        float ecart = (float)bloc.Average(c => c.Hauteur) * 0.5f;
         float bas = bloc[^1].CentreY + 2.5f * bloc[^1].Hauteur;
-        var montants = mots.Where(m => m.X > minX && m.CentreY >= bloc[0].CentreY - ecart && m.CentreY <= bas && m.Texte.Any(char.IsDigit)).ToList();
-
-        // Une boîte OCR anormalement haute (« 42.804. » sur deux lignes) fausserait son centre : on prend le haut + une demi-ligne.
-        float Centre(MotLu m) => m.Y + Math.Min(m.Hauteur, 2 * ecart) / 2;
-        var parCode = bloc.ToDictionary(c => c, _ => (MotLu?)null);
-        foreach (var m in montants)
+        static float Centre(MotLu m) => m.CentreY;
+        var parCode = bloc.ToDictionary(c => c, _ => new List<MotLu>());
+        foreach (var m in mots.Where(m => m.X >= minX && Centre(m) >= bloc[0].CentreY - ecart && Centre(m) <= bas))
         {
-            var proprietaire = bloc.LastOrDefault(c => c.CentreY <= Centre(m) + ecart);
-            if (proprietaire is null) continue;
-            if (parCode[proprietaire] is not { } actuel || Math.Abs(Centre(actuel) - proprietaire.CentreY) > Math.Abs(Centre(m) - proprietaire.CentreY))
-                parCode[proprietaire] = m;
+            var proprietaire = bloc.MinBy(c => Math.Abs(c.CentreY - Centre(m)))!;
+            if (Math.Abs(proprietaire.CentreY - Centre(m)) <= 4 * ecart) parCode[proprietaire].Add(m);
         }
-        foreach (var c in bloc) yield return (c.Texte.Trim('|', '.'), parCode[c]);
+        foreach (var c in bloc)
+        {
+            var siens = parCode[c].OrderBy(m => m.X).ToList();
+            var cellule = siens.Count == 0 ? default : Colonnes.Montant(new LigneMots(c.CentreY, siens), minX, largeur + 1);
+            yield return (c.Texte.Trim('|', '.'), cellule);
+        }
     }
 }

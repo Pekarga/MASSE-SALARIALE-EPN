@@ -13,17 +13,37 @@ namespace Mse.Import;
 /// </summary>
 public static class AssembleurDossier
 {
+    /// <summary>Confiance OCR moyenne (0 à 100) en dessous de laquelle une page est signalée.</summary>
+    public const float ConfianceMinimale = 60f;
+
     public static PropositionImport Assembler(IEnumerable<PageLue> pages, ParametresExercice p)
     {
         var classees = pages.Select(pg => (Page: pg, Type: Classement.Classer(pg))).ToList();
         var anomalies = new List<string>();
+        foreach (var (pg, _) in classees)
+        {
+            if (pg.Mots.Count == 0) anomalies.Add($"Page {pg.Numero} : aucun texte lu (page blanche ou image illisible)");
+            else if (pg.Mots.Average(m => m.Confiance) < ConfianceMinimale)
+                anomalies.Add($"Page {pg.Numero} : lecture peu fiable ({pg.Mots.Average(m => m.Confiance):0} %), à vérifier sur le scan");
+        }
 
         var bulletins = classees.Where(c => c.Type == TypePiece.Bulletin).Select(c => LecteurBulletin.Lire(c.Page)).ToList();
         var actes = classees.Where(c => c.Type == TypePiece.Acte).Select(c => LecteurActe.Lire(c.Page)).ToList();
         var etats = classees.Where(c => c.Type == TypePiece.EtatGlissements).Select(c => LecteurEtatGlissements.Lire(c.Page)).ToList();
         foreach (var e in etats) anomalies.AddRange(e.Anomalies.Select(a => $"État des glissements p. {e.Page} : {a}"));
 
-        var glissements = etats.SelectMany(e => e.Lignes.Select(l => Glissement(l, e.Page, bulletins, actes, p))).ToList();
+        var glissements = new List<GlissementPropose>();
+        foreach (var g in etats.SelectMany(e => e.Lignes.Select(l => Glissement(l, e.Page, bulletins, actes, p))))
+        {
+            // Un même agent repris deux fois (état en double, état sur deux pages) ne doit compter qu'une fois.
+            static string Cle(GlissementPropose x) => x.Agent.Matricule != "" ? x.Agent.Matricule : "nom:" + x.Agent.Nom;
+            if (glissements.Any(x => Cle(x) == Cle(g)))
+            {
+                anomalies.Add($"Agent {(g.Agent.Matricule != "" ? g.Agent.Matricule : g.Agent.Nom)} présent plusieurs fois dans l'état des glissements : repris une seule fois");
+                continue;
+            }
+            glissements.Add(g);
+        }
 
         var budget = Budget(classees, anomalies);
         return new(glissements, budget, classees.Select(c => (c.Page.Numero, c.Type)).ToList(), anomalies);
@@ -42,7 +62,12 @@ public static class AssembleurDossier
         else
         {
             pagesSource.Add(bulletin.Page);
-            matricule ??= bulletin.Matricule.Valeur;
+            if (bulletin.Matricule.Valeur is { } mb && mb != matricule)
+            {
+                if (matricule is not null)
+                    anomalies.Add($"Matricule lu {matricule} sur l'état et {mb} sur le bulletin (même nom) : celui du bulletin est retenu");
+                matricule = mb;
+            }
             anomalies.AddRange(bulletin.Anomalies.Select(a => $"Bulletin p. {bulletin.Page} : {a}"));
         }
 
@@ -50,7 +75,12 @@ public static class AssembleurDossier
         var acte = siens.Where(a => a.NouvelIndice.Valeur is not null).OrderByDescending(a => a.DateEffet.Valeur).FirstOrDefault();
         DateOnly? effet = acte?.DateEffet.Valeur;
         if (acte is null) anomalies.Add("Nouvel indice : acte introuvable dans le dossier");
-        else pagesSource.Add(acte.Page);
+        else
+        {
+            pagesSource.Add(acte.Page);
+            if (acte.Matricules.Count > 1)
+                anomalies.Add($"L'acte p. {acte.Page} concerne plusieurs agents : vérifier que l'indice {acte.NouvelIndice.Valeur} est bien le sien");
+        }
         if (effet is null)
         {
             var certificat = siens.Where(a => a.NouvelIndice.Valeur is null && a.DateEffet.Valeur is not null)
@@ -65,6 +95,10 @@ public static class AssembleurDossier
         }
 
         int ai = bulletin?.Indice.Valeur ?? 0, ni = acte?.NouvelIndice.Valeur ?? 0;
+        if (ai > 0 && ni > 0 && ni <= ai)
+            anomalies.Add($"Le nouvel indice {ni} n'est pas supérieur à l'ancien {ai} : acte ou bulletin à vérifier");
+        if (ai > 0 && ni > 0 && (l.SoldeBaseAncien is null || l.SoldeBaseNouveau is null))
+            anomalies.Add("Contrôle impossible : solde de base illisible sur l'état des glissements");
         if (ai > 0 && ni > 0 && l.SoldeBaseAncien is { } sa && l.SoldeBaseNouveau is { } sn)
         {
             decimal calcule = (ni - ai) * p.PointIndice, etat = sn - sa;

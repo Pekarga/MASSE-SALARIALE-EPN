@@ -17,7 +17,14 @@ public sealed class MoteurTesseract : IMoteurOcr, IDisposable
         _moteur.DefaultPageSegMode = PageSegMode.SingleBlock;
     }
 
+    /// <summary>Une image que Leptonica ne sait pas décoder (JBIG2, CCITT…) donne une page sans mots, signalée à l'assemblage.</summary>
     public PageLue Lire(PageImage page)
+    {
+        try { return LireImage(page); }
+        catch (Exception e) when (e is not OutOfMemoryException) { return new PageLue(page.Numero, 0, []); }
+    }
+
+    PageLue LireImage(PageImage page)
     {
         using var pix = Pix.LoadFromMemory(page.Image);
         // Choix de la rotation sur une image réduite de moitié, puis lecture complète.
