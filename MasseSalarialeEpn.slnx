@@ -1,11 +1,13 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Mse.Application/Mse.Application.csproj" />
     <Project Path="src/Mse.Calcul/Mse.Calcul.csproj" />
     <Project Path="src/Mse.Donnees/Mse.Donnees.csproj" />
     <Project Path="src/Mse.Etats/Mse.Etats.csproj" />
     <Project Path="src/Mse.Import/Mse.Import.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Mse.Application.Tests/Mse.Application.Tests.csproj" />
     <Project Path="tests/Mse.Calcul.Tests/Mse.Calcul.Tests.csproj" />
     <Project Path="tests/Mse.Donnees.Tests/Mse.Donnees.Tests.csproj" />
     <Project Path="tests/Mse.Etats.Tests/Mse.Etats.Tests.csproj" />
