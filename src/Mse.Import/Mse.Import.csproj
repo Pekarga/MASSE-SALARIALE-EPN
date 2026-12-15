@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="Tesseract" Version="5.2.0" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -14,4 +15,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Include="tessdata/fra.traineddata" CopyToOutputDirectory="PreserveNewest" Link="tessdata/fra.traineddata" />
+  </ItemGroup>
 </Project>
