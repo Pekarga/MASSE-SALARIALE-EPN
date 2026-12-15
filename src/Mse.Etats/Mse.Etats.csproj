@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.*" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -14,4 +16,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Liberation Sans (SIL OFL 1.1), métriquement identique à Arial : même rendu sur tous les postes. -->
+    <EmbeddedResource Include="Polices\*.ttf" />
+  </ItemGroup>
 </Project>
