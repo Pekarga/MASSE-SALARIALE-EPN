@@ -21,4 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Mse.Presentation\Mse.Presentation.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Mse.Import.Tests\Fixtures\cit\*.tsv" Link="Fixtures\cit\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
