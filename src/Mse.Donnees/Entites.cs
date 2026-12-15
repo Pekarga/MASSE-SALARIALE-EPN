@@ -41,6 +41,8 @@ public class GlissementSaisi
     public int NouvelIndice { get; set; }
     public decimal Its { get; set; }
     public decimal BrutImposable { get; set; }
+    /// <summary>« import » (remplacé à chaque nouvel import du dossier) ou « saisie » (ajouté à la main, conservé).</summary>
+    public string Origine { get; set; } = "saisie";
 
     public AgentGlissement VersCalcul() =>
         new(Matricule, Nom, Emploi, Categorie, DateEffet, AncienIndice, NouvelIndice, Its, BrutImposable);
@@ -93,4 +95,18 @@ public class BudgetSaisi
     public string? Observation { get; set; }
 
     public SaisieBudget VersCalcul() => new(Compte, BudgetVote, BudgetActuel, Execution, Ajustement, DemandeEpn, Observation);
+}
+
+/// <summary>Paramètres d'un exercice modifiés par le chargé d'étude (sinon ceux de 2027 s'appliquent).</summary>
+public class ParametresSaisis
+{
+    [System.ComponentModel.DataAnnotations.Key]
+    public int Annee { get; set; }
+    public decimal PointIndice { get; set; }
+    public decimal TauxResidence { get; set; }
+    public decimal TauxCgraePatronal { get; set; }
+    public decimal TauxCgraeSalarie { get; set; }
+    public decimal TauxIs { get; set; }
+    public decimal TauxTa { get; set; }
+    public decimal TauxTfpc { get; set; }
 }
