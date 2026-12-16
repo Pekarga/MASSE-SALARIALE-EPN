@@ -82,6 +82,7 @@ public partial class ControleImportViewModel : ObservableObject
         Mse.Import.Pieces.TypePiece.Acte => "acte ou certificat",
         Mse.Import.Pieces.TypePiece.ProjetBudget => "projet de budget",
         Mse.Import.Pieces.TypePiece.EtatSigobe => "état SIGOBE",
+        Mse.Import.Pieces.TypePiece.NotificationBudgetaire => "notification budgétaire",
         _ => "autre pièce (ignorée)",
     };
 

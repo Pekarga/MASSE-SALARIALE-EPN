@@ -11,6 +11,7 @@ public class ZonesImportTests : Base
         Assert.Equal(["Dossier de l'EPN", "Situation d'exécution", "Notifications", "Arrêté"], d.Zones.Select(z => z.Titre));
         Assert.Null(d.Zones[0].Type);
         Assert.Equal(TypePiece.EtatSigobe, d.Zones[1].Type);
+        Assert.Equal(TypePiece.NotificationBudgetaire, d.Zones[2].Type);
         Assert.Equal(TypePiece.Acte, d.Zones[3].Type);
     }
 

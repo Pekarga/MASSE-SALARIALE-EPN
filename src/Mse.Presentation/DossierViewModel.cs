@@ -32,7 +32,7 @@ public partial class DossierViewModel : ObservableObject
         [
             new("Dossier de l'EPN", "Le dossier complet (scanné ou non) : chaque page est lue et classée automatiquement.", null, dialogues),
             new("Situation d'exécution", "L'état SIGOBE d'exécution du budget, s'il est à part.", TypePiece.EtatSigobe, dialogues),
-            new("Notifications", "Les notifications, si elles sont à part : chaque page est lue et classée automatiquement.", null, dialogues),
+            new("Notifications", "La notification budgétaire : ses montants par compte donnent le budget voté et le budget actuel.", TypePiece.NotificationBudgetaire, dialogues),
             new("Arrêté", "Les arrêtés et actes de promotion, s'ils sont à part : nouvel indice et date d'effet.", TypePiece.Acte, dialogues),
         ];
         Parametres = depot.Parametres(d.Annee);

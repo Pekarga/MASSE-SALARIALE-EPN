@@ -126,6 +126,7 @@ public static class AssembleurDossier
         var actuel = new Dictionary<string, ValeurLue<decimal>>();
         var demande = new Dictionary<string, ValeurLue<decimal>>();
         var execution = new Dictionary<string, ValeurLue<decimal>>();
+        var notifie = new Dictionary<string, ValeurLue<decimal>>();
         foreach (var (page, type) in classees)
         {
             if (type == TypePiece.ProjetBudget)
@@ -136,6 +137,13 @@ public static class AssembleurDossier
                 foreach (var m in pb.Demande) demande[m.Compte] = m.Montant;
                 anomalies.AddRange(pb.Anomalies.Select(a => $"Projet de budget p. {page.Numero} : {a}"));
             }
+            else if (type == TypePiece.NotificationBudgetaire)
+            {
+                // Le budget notifié fait foi pour le voté et l'actuel (ABDEL, 16/12) ; la demande reste celle du projet.
+                var nb = LecteurNotification.Lire(page);
+                foreach (var m in nb.Montants) notifie[m.Compte] = m.Montant;
+                anomalies.AddRange(nb.Anomalies);
+            }
             else if (type == TypePiece.EtatSigobe)
             {
                 var s = LecteurSigobe.Lire(page);
@@ -143,6 +151,7 @@ public static class AssembleurDossier
                 anomalies.AddRange(s.Anomalies.Select(a => $"État SIGOBE p. {page.Numero} : {a}"));
             }
         }
+        foreach (var (c, v) in notifie) { vote[c] = v; actuel[c] = v; }
         var comptes = vote.Keys.Concat(actuel.Keys).Concat(demande.Keys).Concat(execution.Keys).Distinct();
         return comptes.Select(c =>
         {
