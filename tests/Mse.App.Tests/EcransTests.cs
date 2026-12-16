@@ -37,6 +37,8 @@ public class EcransTests
         Exception? erreur = null;
         var t = new Thread(() =>
         {
+            var fr = new System.Globalization.CultureInfo("fr-FR");
+            Thread.CurrentThread.CurrentCulture = Thread.CurrentThread.CurrentUICulture = fr;
             try { a(); }
             catch (Exception e) { erreur = e; }
         });
@@ -79,7 +81,8 @@ public class EcransTests
             using var db = MseContext.Ouvrir(chemin);
             ReferentielEpn.Initialiser(db);
             var vm = App.Composer(db, new SansOcr(), new DialoguesMuets(), "ABDEL", ["10h44 mercredi 16 décembre 2026", "17h13 mardi 15 décembre 2026"]);
-            var f = new MainWindow { DataContext = vm, Width = 1360, Height = 820 };
+            var f = new MainWindow { DataContext = vm, Width = 1360, Height = 820,
+                Language = System.Windows.Markup.XmlLanguage.GetLanguage("fr-FR") };
             f.Show();
             Capturer(f, "1-accueil");
 

@@ -1,6 +1,7 @@
 <UserControl x:Class="Mse.App.Vues.ParametresVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
     <DockPanel>
     <Border DockPanel.Dock="Top" Style="{StaticResource BandeSection}">
         <TextBlock Style="{StaticResource TitreSection}" Text="{Binding Annee, StringFormat='Paramètres de l’exercice {0}'}"/>
@@ -37,4 +38,5 @@
         </StackPanel>
     </Border>
     </DockPanel>
+    </ScrollViewer>
 </UserControl>
