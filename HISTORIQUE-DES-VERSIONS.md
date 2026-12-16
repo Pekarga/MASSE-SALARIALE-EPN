@@ -8,6 +8,7 @@ Première version installable sous Windows.
 
 - Liste des 143 EPN du récap, recherche et ajout d'un EPN.
 - Import du dossier PDF scanné de l'EPN (lecture OCR intégrée, sans connexion internet) : agents, bulletins, actes de promotion, projet de budget, état SIGOBE.
+- Écran d'import en quatre zones d'ajout (dossier de l'EPN, situation d'exécution, notifications, arrêté), plusieurs PDF par zone, lus ensemble ; les pages de « Situation d'exécution » et « Arrêté » sont lues comme ces pièces sans classement automatique.
 - Contrôle de l'import à l'écran, page scannée à côté ; les montants douteux sont signalés, jamais devinés ; rien n'entre dans le calcul avant validation.
 - Calcul des glissements catégoriels (ancien indice du bulletin, nouvel indice de l'acte, point d'indice 233,456), retraites et décès de l'année, autres primes, budget par compte.
 - Récap et fiche budget en Excel et en PDF.

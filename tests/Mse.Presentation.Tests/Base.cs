@@ -31,11 +31,11 @@ public abstract class Base : IDisposable
 
 public sealed class DialoguesFactices : IDialogues
 {
-    public string? Pdf;
+    public IReadOnlyList<string> Pdfs = [];
     public string? DossierChoisi;
     public readonly List<string> Erreurs = [];
     public readonly List<string> Informations = [];
-    public string? ChoisirPdf() => Pdf;
+    public IReadOnlyList<string> ChoisirPdfs(string titre) => Pdfs;
     public string? ChoisirDossier() => DossierChoisi;
     public void Erreur(string message) => Erreurs.Add(message);
     public void Information(string message) => Informations.Add(message);

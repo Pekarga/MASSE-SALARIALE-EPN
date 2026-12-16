@@ -6,10 +6,10 @@ namespace Mse.App;
 
 sealed class Dialogues : IDialogues
 {
-    public string? ChoisirPdf()
+    public IReadOnlyList<string> ChoisirPdfs(string titre)
     {
-        var d = new OpenFileDialog { Title = "Dossier de l'EPN", Filter = "Dossier PDF (*.pdf)|*.pdf" };
-        return d.ShowDialog() == true ? d.FileName : null;
+        var d = new OpenFileDialog { Title = titre, Filter = "Fichiers PDF (*.pdf)|*.pdf", Multiselect = true };
+        return d.ShowDialog() == true ? d.FileNames : [];
     }
 
     public string? ChoisirDossier()

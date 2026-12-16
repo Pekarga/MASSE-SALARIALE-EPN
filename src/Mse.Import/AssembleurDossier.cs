@@ -16,9 +16,12 @@ public static class AssembleurDossier
     /// <summary>Confiance OCR moyenne (0 à 100) en dessous de laquelle une page est signalée.</summary>
     public const float ConfianceMinimale = 60f;
 
-    public static PropositionImport Assembler(IEnumerable<PageLue> pages, ParametresExercice p)
+    /// <param name="typesImposes">Pages déposées dans une zone typée (situation d'exécution, arrêté…) : leur type n'est pas deviné.</param>
+    public static PropositionImport Assembler(IEnumerable<PageLue> pages, ParametresExercice p,
+        IReadOnlyDictionary<int, TypePiece>? typesImposes = null)
     {
-        var classees = pages.Select(pg => (Page: pg, Type: Classement.Classer(pg))).ToList();
+        var classees = pages.Select(pg => (Page: pg,
+            Type: typesImposes is not null && typesImposes.TryGetValue(pg.Numero, out var t) ? t : Classement.Classer(pg))).ToList();
         var anomalies = new List<string>();
         foreach (var (pg, _) in classees)
         {

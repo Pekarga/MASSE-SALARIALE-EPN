@@ -80,4 +80,21 @@ public sealed class ImportPdfTests : IDisposable
         Assert.Contains(prop.Anomalies, a => a.StartsWith("Page 1"));
         Assert.Equal(2, prop.Pages.Count);
     }
+
+    [Fact]
+    public async Task Plusieurs_fichiers_pages_numerotees_a_la_suite_et_type_impose()
+    {
+        var ocr = new OcrFactice();
+        var prog = new Progression();
+        var (prop, pages) = await new ImportPdf(ocr).LireAsync(
+            [new FichierDossier(Scanne, null), new FichierDossier(Scanne, TypePiece.EtatSigobe), new FichierDossier(PdfTexte(), TypePiece.Acte)],
+            ParametresExercice.Exercice2027, prog, CancellationToken.None);
+        Assert.Equal([1, 2, 3, 4, 5], pages.Select(x => x.Numero));
+        Assert.Equal([1, 2, 3, 4, 5], prop.Pages.Select(x => x.Page));
+        Assert.Equal(TypePiece.Autre, prop.Pages[0].Type);       // dossier principal : classement automatique
+        Assert.Equal(TypePiece.EtatSigobe, prop.Pages[2].Type);  // zone « Situation d'exécution »
+        Assert.Equal(TypePiece.Acte, prop.Pages[4].Type);        // zone « Arrêté », PDF texte reconnu comme bulletin sinon
+        Assert.Equal((5, 5), prog.Recus[^1]);
+    }
 }
+

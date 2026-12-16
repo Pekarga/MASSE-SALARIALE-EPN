@@ -1,3 +1,4 @@
+using Mse.Import.Pieces;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -27,6 +28,13 @@ public partial class DossierViewModel : ObservableObject
     public DossierViewModel(DepotDossiers depot, DossierEpn d, ImportPdf? import, IDialogues dialogues)
     {
         (_depot, _d, _import, _dialogues) = (depot, d, import, dialogues);
+        Zones =
+        [
+            new("Dossier de l'EPN", "Le dossier complet (scanné ou non) : chaque page est lue et classée automatiquement.", null, dialogues),
+            new("Situation d'exécution", "L'état SIGOBE d'exécution du budget, s'il est à part.", TypePiece.EtatSigobe, dialogues),
+            new("Notifications", "Les notifications, si elles sont à part : chaque page est lue et classée automatiquement.", null, dialogues),
+            new("Arrêté", "Les arrêtés et actes de promotion, s'ils sont à part : nouvel indice et date d'effet.", TypePiece.Acte, dialogues),
+        ];
         Parametres = depot.Parametres(d.Annee);
         _chargement = true;
         foreach (var g in d.Glissements) Glissements.Add(new LigneGlissement(g, Recalculer));
@@ -148,19 +156,27 @@ public partial class DossierViewModel : ObservableObject
         Recalculer();
     }
 
-    /// <summary>Étape 2 : lire le dossier PDF en arrière-plan, puis passer au contrôle de l'import.</summary>
+    /// <summary>Zones d'ajout de l'écran d'import, dans l'ordre affiché.</summary>
+    public IReadOnlyList<ZoneFichiers> Zones { get; }
+
+    /// <summary>Les fichiers de toutes les zones, dans l'ordre des zones, avec le type imposé par leur zone.</summary>
+    public IReadOnlyList<Mse.Application.FichierDossier> FichiersALire() =>
+        Zones.SelectMany(z => z.Fichiers.Select(f => new Mse.Application.FichierDossier(f.Chemin, z.Type))).ToList();
+
+    /// <summary>Étape 2 : lire les fichiers déposés en arrière-plan, puis passer au contrôle de l'import.</summary>
     [RelayCommand]
-    async Task ImporterPdf()
+    async Task LireDossier()
     {
-        if (_import is null || ImportEnCours) return;
-        var chemin = _dialogues.ChoisirPdf();
-        if (chemin is null) return;
+        if (ImportEnCours) return;
+        var fichiers = FichiersALire();
+        if (fichiers.Count == 0) { _dialogues.Erreur("Ajoutez au moins un fichier dans une des zones avant de lancer la lecture."); return; }
+        if (_import is null) return;
         ImportEnCours = true;
         _annulation = new CancellationTokenSource();
         try
         {
             var prog = new Progress<(int Page, int Total)>(p => Progression = $"Lecture de la page {p.Page} sur {p.Total}…");
-            var (proposition, pages) = await _import.LireAsync(chemin, Parametres, prog, _annulation.Token);
+            var (proposition, pages) = await _import.LireAsync(fichiers, Parametres, prog, _annulation.Token);
             Controle = new ControleImportViewModel(proposition, pages, ValiderImport);
             Etape = Etape.Controle;
         }

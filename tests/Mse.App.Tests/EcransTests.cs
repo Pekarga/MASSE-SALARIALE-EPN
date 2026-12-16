@@ -24,7 +24,7 @@ public class EcransTests
 
     sealed class DialoguesMuets : IDialogues
     {
-        public string? ChoisirPdf() => null;
+        public IReadOnlyList<string> ChoisirPdfs(string titre) => [];
         public string? ChoisirDossier() => null;
         public void Erreur(string message) { }
         public void Information(string message) { }
@@ -120,6 +120,11 @@ public class EcransTests
                 Mse.Application.AppliquerImport.Appliquer(db.Dossiers.Single(), g, b);
                 db.SaveChanges();
             });
+            d.Zones[0].Fichiers.Add(new FichierChoisi(@"C:\Dossiers\DOSSIERS MS CIT.pdf"));
+            d.Zones[1].Fichiers.Add(new FichierChoisi(@"C:\Dossiers\Situation d'exécution CIT 2026.pdf"));
+            d.EtapeIndex = 0;
+            Capturer(f, "3a-import-zones");
+
             // Onglet « Contrôler l'import » sans import : seul le message s'affiche, pas l'écran de contrôle vide.
             d.EtapeIndex = 1;
             Capturer(f, "4a-controle-sans-import");
@@ -146,6 +151,6 @@ public class EcransTests
         });
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         File.Delete(chemin);
-        Assert.Equal(11, Directory.GetFiles(Captures, "*.png").Length);
+        Assert.Equal(12, Directory.GetFiles(Captures, "*.png").Length);
     }
 }

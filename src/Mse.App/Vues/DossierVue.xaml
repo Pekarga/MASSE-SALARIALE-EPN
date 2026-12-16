@@ -16,19 +16,58 @@
         </Border>
         <TabControl SelectedIndex="{Binding EtapeIndex}">
             <TabItem Header="1. Importer le dossier">
-                <StackPanel Margin="16" MaxWidth="760" HorizontalAlignment="Left">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,4,0,0">
                     <TextBlock Style="{StaticResource Titre}" Text="Importer le dossier de l'EPN"/>
-                    <TextBlock Style="{StaticResource Aide}" Text="Choisissez le PDF du dossier (scanné ou non). Chaque page est lue et classée : bulletins, actes, état des glissements, projet de budget, état SIGOBE. Rien n'entre dans le calcul avant votre contrôle à l'étape suivante. Un dossier de 80 pages scannées prend quelques minutes."/>
-                    <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource BoutonPrincipal}" Content="Choisir le PDF du dossier…" Command="{Binding ImporterPdfCommand}"/>
+                    <TextBlock Style="{StaticResource Aide}" MaxWidth="900" HorizontalAlignment="Left"
+                               Text="Déposez les PDF (scannés ou non) dans les zones ci-dessous. Toutes les pièces sont lues ensemble ; rien n'entre dans le calcul avant votre contrôle à l'étape suivante. Un dossier de 80 pages scannées prend quelques minutes."/>
+                    <ItemsControl ItemsSource="{Binding Zones}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Carte}" Margin="0,0,16,16" Padding="20,16" MinHeight="170">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top">
+                                            <TextBlock Style="{StaticResource Titre}" Margin="0,0,0,4" Text="{Binding Titre}"/>
+                                            <TextBlock Style="{StaticResource Aide}" Margin="0,0,0,10" Text="{Binding Aide}"/>
+                                        </StackPanel>
+                                        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0" Content="Ajouter des fichiers…"
+                                                Command="{Binding AjouterCommand}"/>
+                                        <Grid>
+                                            <TextBlock Text="Aucun fichier" Foreground="{StaticResource TexteDiscret}" FontStyle="Italic"
+                                                       Visibility="{Binding Fichiers.Count, Converter={StaticResource Visible}, ConverterParameter=inverse}"/>
+                                            <ItemsControl ItemsSource="{Binding Fichiers}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel Margin="0,0,0,4">
+                                                            <Button DockPanel.Dock="Right" Content="Retirer" Padding="10,3" Margin="8,0,0,0"
+                                                                    Command="{Binding DataContext.RetirerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}"/>
+                                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A5;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                            <TextBlock Text="{Binding Nom}" ToolTip="{Binding Chemin}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        </DockPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Style="{StaticResource BoutonPrincipal}" Content="Lire les fichiers" Command="{Binding LireDossierCommand}"/>
                         <Button Content="Annuler la lecture" Command="{Binding AnnulerImportCommand}"
                                 Visibility="{Binding ImportEnCours, Converter={StaticResource Visible}}"/>
                     </StackPanel>
-                    <ProgressBar IsIndeterminate="True" Height="6" Margin="0,14,0,4" Visibility="{Binding ImportEnCours, Converter={StaticResource Visible}}"/>
+                    <ProgressBar IsIndeterminate="True" Height="6" Margin="0,14,16,4" Visibility="{Binding ImportEnCours, Converter={StaticResource Visible}}"/>
                     <TextBlock Text="{Binding Progression}" Foreground="{StaticResource TexteDiscret}"/>
-                    <TextBlock Style="{StaticResource Aide}" Margin="0,20,0,0"
+                    <TextBlock Style="{StaticResource Aide}" Margin="0,16,0,0"
                                Text="Sans dossier, vous pouvez aussi saisir directement les lignes dans les onglets suivants."/>
                 </StackPanel>
+                </ScrollViewer>
             </TabItem>
 
             <TabItem Header="2. Contrôler l'import">
