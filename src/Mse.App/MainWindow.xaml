@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:p="clr-namespace:Mse.Presentation;assembly=Mse.Presentation"
         xmlns:v="clr-namespace:Mse.App.Vues"
-        Title="Masse salariale EPN" Width="1360" Height="860" WindowStartupLocation="CenterScreen"
+        Title="Masse salariale EPN" Width="1360" Height="860" WindowStartupLocation="CenterScreen" WindowState="Maximized" MinWidth="1000" MinHeight="640"
         Icon="Ressources/MasseSalarialeEpn.ico"
         Style="{StaticResource {x:Type Window}}">
     <Window.Resources>
@@ -52,8 +52,11 @@
                     </Popup>
                 </StackPanel>
 
-                <Image Source="Ressources/logo.png" Width="52" Height="52" VerticalAlignment="Center" Margin="0,0,16,0"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <!-- Le logo ramène à l'accueil (liste des EPN). -->
+                <Button x:Name="Logo" Style="{StaticResource LienBandeau}" Margin="0,0,16,0" VerticalAlignment="Center"
+                        Command="{Binding RetourCommand}" ToolTip="Revenir à l'accueil">
+                    <Image Source="Ressources/logo.png" Width="52" Height="52" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Button>
                 <Border Width="1" Background="#4A4A4A" Margin="0,4,16,4"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock>

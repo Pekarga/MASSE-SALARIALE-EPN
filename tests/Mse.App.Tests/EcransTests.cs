@@ -137,6 +137,11 @@ public class EcransTests
                 Capturer(f, noms[i]);
             }
             Assert.True(d.Fiche.Single(l => l.Code == "629131").Entrees > 0);
+            // Le logo du bandeau ramène à l'accueil.
+            var logo = (System.Windows.Controls.Button)f.FindName("Logo");
+            Assert.NotNull(logo);
+            logo.Command.Execute(logo.CommandParameter);
+            Assert.IsType<AccueilViewModel>(vm.Courant);
             f.Close();
         });
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();

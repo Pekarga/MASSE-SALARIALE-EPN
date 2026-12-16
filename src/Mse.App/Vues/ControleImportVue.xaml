@@ -41,7 +41,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
                         <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="*"/>
-                        <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="70"/>
+                        <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
                         <DataGridTextColumn Header="Ancien indice" Binding="{Binding AncienIndice, ValidatesOnExceptions=True}" Width="70"/>
                         <DataGridTextColumn Header="Nouvel indice" Binding="{Binding NouvelIndice, ValidatesOnExceptions=True}" Width="70"/>
                         <DataGridTemplateColumn Header="Date d'effet" Width="120">

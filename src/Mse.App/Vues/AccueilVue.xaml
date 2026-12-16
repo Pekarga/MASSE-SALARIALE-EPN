@@ -2,86 +2,67 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel>
-        <Border DockPanel.Dock="Top" Style="{StaticResource BandeSection}">
-            <TextBlock Style="{StaticResource TitreSection}" Text="Accès rapide"/>
-        </Border>
-
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,24">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="30"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Border Style="{StaticResource Carte}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Titre}" Text="Accès rapide au dossier d'un EPN"/>
-                    <TextBlock Style="{StaticResource Aide}" Text="Saisissez le sigle, le nom ou le ministère de l'EPN : la liste ci-dessous se filtre. Double-cliquez sur un EPN pour ouvrir son dossier."/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="16"/>
-                            <ColumnDefinition Width="110"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Sigle, nom ou ministère"/>
-                            <TextBox x:Name="Recherche" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Exercice (*)"/>
-                            <TextBox Text="{Binding Exercice, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                    </Grid>
-                    <Button Style="{StaticResource BoutonPrincipal}" Content="Ouvrir le dossier" HorizontalAlignment="Right" Margin="0"
-                            Command="{Binding OuvrirCommand}" CommandParameter="{Binding SelectedItem, ElementName=Liste}"/>
-                </StackPanel>
-            </Border>
-            <Border Grid.Column="2" Style="{StaticResource Carte}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Titre}" Text="Ajouter un EPN"/>
-                    <TextBlock Style="{StaticResource Aide}" Text="Pour un EPN absent de la liste des 143. Les données restent enregistrées sur ce poste."/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="120"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="12"/><ColumnDefinition Width="110"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Sigle (*)"/>
-                            <TextBox Text="{Binding NouveauSigle, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Nom (*)"/>
-                            <TextBox Text="{Binding NouveauNom, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="4">
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Type"/>
-                            <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding NouveauType}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Ministère (section)"/>
-                            <TextBox Text="{Binding NouvelleSection, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="4">
-                            <TextBlock Style="{StaticResource Etiquette}" Text="Programme"/>
-                            <TextBox Text="{Binding NouveauProgramme, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                    </Grid>
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Content="Ajouter et ouvrir" Margin="0"
-                                Command="{Binding AjouterEpnCommand}"/>
-                        <TextBlock Text="{Binding MessageErreur}" Foreground="{StaticResource Erreur}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <Border DockPanel.Dock="Top" Style="{StaticResource BandeSection}">
+        <!-- Barre de la liste : recherche, exercice, ajout d'un EPN absent des 143. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource BandeSection}" Padding="28,10">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource TexteDiscret}" VerticalAlignment="Center"
-                           Text="{Binding Epns.Count, StringFormat='{}{0} EPN'}"/>
-                <TextBlock Style="{StaticResource TitreSection}" Text="Liste des EPN"/>
+                <ToggleButton x:Name="BoutonAjout" DockPanel.Dock="Right" Content="Ajouter un EPN" Margin="12,0,0,0" Padding="14,8"
+                              VerticalAlignment="Center" Cursor="Hand"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <TextBlock Text="Exercice" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox Width="70" Margin="0" Text="{Binding Exercice, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Rechercher" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="Recherche" Width="300" Margin="0" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Sigle, nom ou ministère"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource TitreSection}" VerticalAlignment="Center">
+                    <Run Text="Liste des EPN"/>
+                    <Run Text="{Binding Epns.Count, Mode=OneWay, StringFormat='({0})'}" Foreground="{StaticResource TexteDiscret}" FontSize="13"/>
+                </TextBlock>
             </DockPanel>
         </Border>
+
+        <!-- Ajout d'un EPN : replié tant qu'on ne clique pas sur « Ajouter un EPN ». -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Margin="0,0,0,20"
+                Visibility="{Binding IsChecked, ElementName=BoutonAjout, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Content="Ajouter et ouvrir" Margin="12,0,0,14"
+                        VerticalAlignment="Bottom" Command="{Binding AjouterEpnCommand}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Etiquette}" Text="Sigle (*)"/>
+                        <TextBox Text="{Binding NouveauSigle, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource Etiquette}" Text="Nom (*)"/>
+                        <TextBox Text="{Binding NouveauNom, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Style="{StaticResource Etiquette}" Text="Ministère (section)"/>
+                        <TextBox Text="{Binding NouvelleSection, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Style="{StaticResource Etiquette}" Text="Programme"/>
+                        <TextBox Text="{Binding NouveauProgramme, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="8">
+                        <TextBlock Style="{StaticResource Etiquette}" Text="Type"/>
+                        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding NouveauType}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="9" Text="{Binding MessageErreur}" Foreground="{StaticResource Erreur}" TextWrapping="Wrap"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Aide}" Margin="0,8,0,0"
+                   Text="Double-cliquez sur un EPN pour ouvrir son dossier. Les données restent enregistrées sur ce poste."/>
         <DataGrid x:Name="Liste" ItemsSource="{Binding Epns}" IsReadOnly="True" MouseDoubleClick="Liste_MouseDoubleClick" MinHeight="200">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Sigle" Binding="{Binding Sigle}" Width="120"/>

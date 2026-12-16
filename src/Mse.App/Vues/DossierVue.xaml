@@ -33,7 +33,7 @@
 
             <TabItem Header="2. Contrôler l'import">
                 <Grid>
-                    <ContentControl Content="{Binding Controle}">
+                    <ContentControl Content="{Binding Controle}" Visibility="{Binding Controle, Converter={StaticResource Visible}}">
                         <ContentControl.ContentTemplate>
                             <DataTemplate><v:ControleImportVue/></DataTemplate>
                         </ContentControl.ContentTemplate>
@@ -55,7 +55,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
                             <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="200"/>
-                            <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="70"/>
+                            <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
                             <DataGridTemplateColumn Header="Date d'effet" Width="120">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate><DatePicker SelectedDate="{Binding DateEffet, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0"/></DataTemplate>
@@ -92,7 +92,7 @@
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
                             <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="200"/>
-                            <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="70"/>
+                            <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
                             <DataGridTextColumn Header="Mois" Binding="{Binding Mois, ValidatesOnExceptions=True}" Width="55" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Solde de base mensuel" Binding="{Binding SoldeBase, StringFormat=N0, ValidatesOnExceptions=True}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="ITS" Binding="{Binding Its, StringFormat=N0, ValidatesOnExceptions=True}" Width="90" ElementStyle="{StaticResource ColMontant}"/>
