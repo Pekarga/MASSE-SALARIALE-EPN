@@ -8,17 +8,29 @@ public partial class MainViewModel : ObservableObject
 {
     readonly Func<int, ParametresViewModel> _parametres;
 
-    public MainViewModel(AccueilViewModel accueil, Func<int, ParametresViewModel> parametres)
+    public MainViewModel(AccueilViewModel accueil, Func<int, ParametresViewModel> parametres,
+        string utilisateur = "", IReadOnlyList<string>? dernieresConnexions = null)
     {
         (Accueil, _parametres) = (accueil, parametres);
+        (Utilisateur, DernieresConnexions) = (utilisateur, dernieresConnexions ?? []);
         _courant = accueil;
         accueil.DossierOuvert += d => Courant = d;
     }
 
     public AccueilViewModel Accueil { get; }
 
+    /// <summary>Bandeau d'accueil : session Windows et dernières ouvertures de l'application sur ce poste.</summary>
+    public string Utilisateur { get; }
+    public IReadOnlyList<string> DernieresConnexions { get; }
+
+    static readonly System.Collections.ObjectModel.ObservableCollection<string> Aucune = [];
+
+    /// <summary>Bouton « Notifications » : les lignes non calculées ou ignorées du dossier ouvert.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<string> Notifications =>
+        Courant is DossierViewModel d ? d.Erreurs : Aucune;
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Titre), nameof(HorsAccueil))]
+    [NotifyPropertyChangedFor(nameof(Titre), nameof(HorsAccueil), nameof(Notifications))]
     private object _courant;
 
     public bool HorsAccueil => Courant is not AccueilViewModel;
@@ -27,7 +39,7 @@ public partial class MainViewModel : ObservableObject
     {
         DossierViewModel d => d.Titre,
         ParametresViewModel p => $"Paramètres de l'exercice {p.Annee}",
-        _ => "Masse salariale des EPN : choisir un EPN",
+        _ => "Liste des EPN",
     };
 
     /// <summary>Un import en cours tient le dossier ouvert : quitter perdrait la lecture déjà faite.</summary>

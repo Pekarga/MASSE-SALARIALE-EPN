@@ -12,4 +12,6 @@ Première version installable sous Windows.
 - Calcul des glissements catégoriels (ancien indice du bulletin, nouvel indice de l'acte, point d'indice 233,456), retraites et décès de l'année, autres primes, budget par compte.
 - Récap et fiche budget en Excel et en PDF.
 - Taux de l'exercice modifiables (point d'indice, charges).
+- Présentation : bandeau anthracite avec le logo de l'application, bande d'accueil (utilisateur, dernières connexions), bouton orange « Notifications » (lignes non calculées du dossier), sections grises et boutons gris.
+- Logo propre à l'application (icône du programme, du raccourci et de l'installateur).
 - Base de données locale dans `%LOCALAPPDATA%\MasseSalarialeEpn`, conservée à la désinstallation.

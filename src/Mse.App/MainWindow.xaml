@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:p="clr-namespace:Mse.Presentation;assembly=Mse.Presentation"
         xmlns:v="clr-namespace:Mse.App.Vues"
-        Title="Masse salariale EPN" Width="1360" Height="820" WindowStartupLocation="CenterScreen"
+        Title="Masse salariale EPN" Width="1360" Height="860" WindowStartupLocation="CenterScreen"
+        Icon="Ressources/MasseSalarialeEpn.ico"
         Style="{StaticResource {x:Type Window}}">
     <Window.Resources>
         <DataTemplate DataType="{x:Type p:AccueilViewModel}"><v:AccueilVue/></DataTemplate>
@@ -11,16 +12,83 @@
         <DataTemplate DataType="{x:Type p:ParametresViewModel}"><v:ParametresVue/></DataTemplate>
     </Window.Resources>
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="{StaticResource Marine}" Padding="16,10">
+        <!-- Bandeau anthracite : logo, nom, choix de l'écran ; liens et notifications à droite. -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Anthracite}" Padding="48,14,48,16">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Paramètres de l'exercice" Command="{Binding ParametresCommand}"
-                        Visibility="{Binding HorsAccueil, Converter={StaticResource Visible}, ConverterParameter=inverse}"/>
-                <Button DockPanel.Dock="Left" Content="← Liste des EPN" Command="{Binding RetourCommand}"
-                        Visibility="{Binding HorsAccueil, Converter={StaticResource Visible}}"/>
-                <TextBlock Text="{Binding Titre}" Foreground="White" FontSize="16" FontWeight="SemiBold"
-                           VerticalAlignment="Center" Margin="8,0"/>
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource LienBandeau}" Command="{Binding RetourCommand}"
+                                Content="{Binding Accueil.Exercice}" ContentStringFormat="EXERCICE {0}"/>
+                        <Button Style="{StaticResource LienBandeau}" Content="PARAMÈTRES DE L'EXERCICE" Command="{Binding ParametresCommand}"/>
+                    </StackPanel>
+                    <ToggleButton x:Name="BoutonNotifications" Style="{StaticResource BoutonOrange}" HorizontalAlignment="Right" Margin="0,14,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA8F;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Notifications"/>
+                            <Border Background="White" CornerRadius="8" Padding="6,0" Margin="8,0,0,0"
+                                    Visibility="{Binding Notifications.Count, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding Notifications.Count}" Foreground="{StaticResource OrangeFonce}" FontSize="11"/>
+                            </Border>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup IsOpen="{Binding IsChecked, ElementName=BoutonNotifications}" StaysOpen="False"
+                           PlacementTarget="{Binding ElementName=BoutonNotifications}" Placement="Bottom" HorizontalOffset="-300">
+                        <Border Background="White" BorderBrush="{StaticResource Trait}" BorderThickness="1" Padding="16,12" Width="420">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Titre}" Text="Notifications"/>
+                                <TextBlock Style="{StaticResource Aide}" Text="Aucune notification : toutes les lignes du dossier sont calculées."
+                                           Visibility="{Binding Notifications.Count, Converter={StaticResource Visible}, ConverterParameter=inverse}"/>
+                                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Notifications}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{StaticResource Erreur}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+
+                <Image Source="Ressources/logo.png" Width="52" Height="52" VerticalAlignment="Center" Margin="0,0,16,0"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Border Width="1" Background="#4A4A4A" Margin="0,4,16,4"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock>
+                        <Run Text="MASSE SALARIALE EPN" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                        <Run Text=" DIRECTION DU CONTRÔLE BUDGÉTAIRE" Foreground="{StaticResource TexteClair}" FontSize="14"/>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE700;" Foreground="{StaticResource TexteClair}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Button Style="{StaticResource BoutonNoir}" Command="{Binding RetourCommand}" ToolTip="Revenir à la liste des EPN">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Titre}"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
             </DockPanel>
         </Border>
-        <ContentControl Content="{Binding Courant}" Margin="16"/>
+
+        <!-- Bande d'accueil rayée : utilisateur et dernières connexions. -->
+        <Grid DockPanel.Dock="Top" Background="{StaticResource BandeAccueil}">
+            <Rectangle Fill="{StaticResource Rayures}"/>
+            <DockPanel Margin="48,14">
+                <StackPanel DockPanel.Dock="Right" MinWidth="210">
+                    <TextBlock Text="DERNIÈRES CONNEXIONS" Foreground="{StaticResource TexteClair}" FontSize="10"/>
+                    <ItemsControl ItemsSource="{Binding DernieresConnexions}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="BIENVENUE DANS VOTRE ESPACE DE TRAVAIL" Foreground="{StaticResource TexteClair}" FontSize="10"/>
+                    <TextBlock Foreground="White" Margin="0,2,0,0" Text="{Binding Utilisateur, StringFormat='Utilisateur connecté : {0}'}"/>
+                    <TextBlock Foreground="White" Margin="0,4,0,0" Text="Fonction : chargé d'étude, Direction du Contrôle Budgétaire"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+
+        <ContentControl Content="{Binding Courant}" Margin="48,28,48,20"/>
     </DockPanel>
 </Window>

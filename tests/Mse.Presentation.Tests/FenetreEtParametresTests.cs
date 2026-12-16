@@ -38,6 +38,24 @@ public class FenetreEtParametresTests : Base
     }
 
     [Fact]
+    public void Bandeau_utilisateur_et_notifications_du_dossier()
+    {
+        Depot.AjouterEpn("CIT", "Côte d'Ivoire Tourisme", "", "", "EPIC");
+        var m = new MainViewModel(new AccueilViewModel(Depot, d => new DossierViewModel(Depot, d, null, Dialogues)),
+            a => new ParametresViewModel(Depot, a), "ABDEL", ["10h44 mercredi 16 décembre 2026"]);
+        Assert.Equal("ABDEL", m.Utilisateur);
+        Assert.Single(m.DernieresConnexions);
+        Assert.Empty(m.Notifications);
+        m.Accueil.OuvrirCommand.Execute(m.Accueil.Epns[0]);
+        var d = Assert.IsType<DossierViewModel>(m.Courant);
+        d.AjouterGlissementCommand.Execute(null); // ligne vide : non calculée, donc signalée
+        Assert.NotEmpty(m.Notifications);
+        Assert.Same(d.Erreurs, m.Notifications);
+        m.RetourCommand.Execute(null);
+        Assert.Empty(m.Notifications);
+    }
+
+    [Fact]
     public void Parametres_modifies_et_relus()
     {
         var m = Principal();

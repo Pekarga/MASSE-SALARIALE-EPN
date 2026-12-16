@@ -28,6 +28,7 @@ OutputBaseFilename=MasseSalarialeEpn-Installation
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\src\Mse.App\Ressources\MasseSalarialeEpn.ico
 UninstallDisplayIcon={app}\MasseSalarialeEpn.exe
 UninstallDisplayName=Masse salariale EPN
 CloseApplications=yes
