@@ -64,6 +64,16 @@ public class EcransTests
         png.Save(flux);
     }
 
+    static IEnumerable<DependencyObject> Descendants(DependencyObject racine)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(racine); i++)
+        {
+            var e = VisualTreeHelper.GetChild(racine, i);
+            yield return e;
+            foreach (var x in Descendants(e)) yield return x;
+        }
+    }
+
     static PageLue Page(string nom, int n) =>
         Tsv.Lire(n, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "cit", nom + ".tsv")));
 
@@ -110,6 +120,11 @@ public class EcransTests
                 Mse.Application.AppliquerImport.Appliquer(db.Dossiers.Single(), g, b);
                 db.SaveChanges();
             });
+            // Onglet « Contrôler l'import » sans import : seul le message s'affiche, pas l'écran de contrôle vide.
+            d.EtapeIndex = 1;
+            Capturer(f, "4a-controle-sans-import");
+            Assert.DoesNotContain(Descendants(f).OfType<Mse.App.Vues.ControleImportVue>(), v => v.IsVisible);
+
             d.Controle = controle;
             controle.LigneChoisie = controle.Glissements[0];
 
@@ -126,6 +141,6 @@ public class EcransTests
         });
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         File.Delete(chemin);
-        Assert.Equal(10, Directory.GetFiles(Captures, "*.png").Length);
+        Assert.Equal(11, Directory.GetFiles(Captures, "*.png").Length);
     }
 }
