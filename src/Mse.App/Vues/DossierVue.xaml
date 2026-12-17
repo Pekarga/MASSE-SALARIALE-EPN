@@ -4,18 +4,34 @@
              xmlns:v="clr-namespace:Mse.App.Vues">
     <UserControl.Resources>
         <Style x:Key="ColMontant" TargetType="TextBlock" BasedOn="{StaticResource Montant}"/>
+        <!-- Libellés longs : reviennent à la ligne au lieu d'être coupés. -->
+        <Style x:Key="ColTexte" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
     </UserControl.Resources>
     <DockPanel>
         <!-- Lignes non calculées : toujours visibles, quel que soit l'onglet. -->
         <Border DockPanel.Dock="Bottom" Background="#FDECEA" BorderBrush="{StaticResource Erreur}" BorderThickness="1" Padding="10,6" Margin="0,8,0,0"
                 Visibility="{Binding Erreurs.Count, Converter={StaticResource Visible}}">
-            <StackPanel>
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Erreur}" Text="Lignes non calculées ou ignorées :"/>
-                <ItemsControl ItemsSource="{Binding Erreurs}" MaxHeight="90"/>
-            </StackPanel>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Foreground="{StaticResource Erreur}"
+                           Text="Lignes non calculées ou ignorées (cliquez pour ouvrir la ligne) :"/>
+                <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Erreurs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource LienAnomalie}" Content="{Binding}" Foreground="{StaticResource Texte}"
+                                        Command="{Binding DataContext.AllerAnomalieCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
         <TabControl SelectedIndex="{Binding EtapeIndex}">
-            <TabItem Header="1. Importer le dossier">
+            <TabItem Header="1. Importer le dossier" ToolTip="Ctrl+1">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,4,0,0">
                     <TextBlock Style="{StaticResource Titre}" Text="Importer le dossier de l'EPN"/>
@@ -70,7 +86,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="2. Pièces lues">
+            <TabItem Header="2. Pièces lues" ToolTip="Ctrl+2">
                 <Grid>
                     <ContentControl Content="{Binding Controle}" Visibility="{Binding Controle, Converter={StaticResource Visible}}">
                         <ContentControl.ContentTemplate>
@@ -82,41 +98,38 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="3. Glissements">
+            <TabItem Header="3. Glissements" ToolTip="Ctrl+3">
                 <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <Button Content="Ajouter un agent" Command="{Binding AjouterGlissementCommand}"/>
                         <Button Content="Supprimer la ligne" Command="{Binding SupprimerGlissementCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrilleGlissements}"/>
                         <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                   Text="Ancien indice du bulletin, nouvel indice de l'acte. Lignes en ambre : point relevé à la lecture (survolez la ligne). Les montants se recalculent à chaque modification."/>
+                                   TextWrapping="Wrap" MaxWidth="640"
+                                   Text="Ancien indice du bulletin, nouvel indice de l'acte. « À vérifier » : point relevé à la lecture, détaillé sous la grille pour la ligne choisie. Les montants se recalculent à chaque modification."/>
                     </StackPanel>
-                    <DataGrid x:Name="GrilleGlissements" ItemsSource="{Binding Glissements}" FrozenColumnCount="2">
-                        <DataGrid.RowStyle>
-                            <Style TargetType="DataGridRow">
-                                <Setter Property="ToolTip" Value="{Binding TexteAnomalies}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding AVerifier}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource AVerifier}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding AVerifier}" Value="False">
-                                        <Setter Property="ToolTip" Value="{x:Null}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DataGrid.RowStyle>
+                    <!-- Motif du point à vérifier pour la ligne choisie : lisible sans souris. -->
+                    <Border DockPanel.Dock="Bottom" Background="{StaticResource AVerifier}" Padding="10,6" Margin="0,6,0,0"
+                            Visibility="{Binding GlissementChoisi.AVerifier, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource AVerifierTexte}">
+                            <Run Text="À vérifier :" FontWeight="SemiBold"/> <Run Text="{Binding GlissementChoisi.TexteAnomalies, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Border>
+                    <DataGrid x:Name="GrilleGlissements" ItemsSource="{Binding Glissements}" FrozenColumnCount="3"
+                              SelectedItem="{Binding GlissementChoisi}" RowStyle="{StaticResource LigneAVerifier}">
                         <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="État" Width="92" IsReadOnly="True" CellTemplate="{StaticResource PastilleAVerifier}"/>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
-                            <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="200"/>
+                            <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="240" ElementStyle="{StaticResource ColTexte}"/>
                             <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
-                            <DataGridTemplateColumn Header="Date d'effet" Width="120">
+                            <DataGridTemplateColumn Header="Date d'effet" Width="150">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate><DatePicker SelectedDate="{Binding DateEffet, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0"/></DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Ancien indice" Binding="{Binding AncienIndice, ValidatesOnExceptions=True}" Width="75" ElementStyle="{StaticResource ColMontant}"/>
-                            <DataGridTextColumn Header="Nouvel indice" Binding="{Binding NouvelIndice, ValidatesOnExceptions=True}" Width="75" ElementStyle="{StaticResource ColMontant}"/>
-                            <DataGridTextColumn Header="ITS" Binding="{Binding Its, StringFormat=N0, ValidatesOnExceptions=True}" Width="90" ElementStyle="{StaticResource ColMontant}"/>
-                            <DataGridTextColumn Header="Brut imposable" Binding="{Binding BrutImposable, StringFormat=N0, ValidatesOnExceptions=True}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
+                            <DataGridTextColumn Header="Ancien indice" Binding="{Binding AncienIndice, Converter={StaticResource ZeroVide}, ValidatesOnExceptions=True}" Width="75" ElementStyle="{StaticResource ColMontant}"/>
+                            <DataGridTextColumn Header="Nouvel indice" Binding="{Binding NouvelIndice, Converter={StaticResource ZeroVide}, ValidatesOnExceptions=True}" Width="75" ElementStyle="{StaticResource ColMontant}"/>
+                            <DataGridTextColumn Header="ITS" Binding="{Binding Its, Converter={StaticResource ZeroVide}, ConverterParameter=N0, ValidatesOnExceptions=True}" Width="90" ElementStyle="{StaticResource ColMontant}"/>
+                            <DataGridTextColumn Header="Brut imposable" Binding="{Binding BrutImposable, Converter={StaticResource ZeroVide}, ConverterParameter=N0, ValidatesOnExceptions=True}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Mois dus" Binding="{Binding Mois, StringFormat=N2}" IsReadOnly="True" Width="70" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Rappel" Binding="{Binding Rappel, StringFormat=N0}" IsReadOnly="True" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Encours" Binding="{Binding Encours, StringFormat=N0}" IsReadOnly="True" Width="100" ElementStyle="{StaticResource ColMontant}"/>
@@ -127,7 +140,7 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="4. Retraites et décès">
+            <TabItem Header="4. Retraites et décès" ToolTip="Ctrl+4">
                 <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <Button Content="Ajouter un agent" Command="{Binding AjouterSortieCommand}"/>
@@ -135,7 +148,7 @@
                         <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
                                    Text="Départs de l'année N sur 12 mois. Primes : « 663100 = 50 000 ; 663500 = 20 000 » (montants mensuels du bulletin)."/>
                     </StackPanel>
-                    <DataGrid x:Name="GrilleSorties" ItemsSource="{Binding Sorties}">
+                    <DataGrid x:Name="GrilleSorties" ItemsSource="{Binding Sorties}" SelectedItem="{Binding SortieChoisie}">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="Motif" Width="90">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -143,7 +156,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
-                            <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="200"/>
+                            <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="240" ElementStyle="{StaticResource ColTexte}"/>
                             <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
                             <DataGridTextColumn Header="Mois" Binding="{Binding Mois, ValidatesOnExceptions=True}" Width="55" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Solde de base mensuel" Binding="{Binding SoldeBase, StringFormat=N0, ValidatesOnExceptions=True}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
@@ -156,7 +169,7 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="5. Autres primes">
+            <TabItem Header="5. Autres primes" ToolTip="Ctrl+5">
                 <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <Button Content="Ajouter une ligne" Command="{Binding AjouterPrimeCommand}"/>
@@ -164,14 +177,14 @@
                         <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
                                    Text="Montant en hausse : entrée ; en baisse : sortie. Primes trimestrielles (663910 à 663930) comptées par trimestre."/>
                     </StackPanel>
-                    <DataGrid x:Name="GrillePrimes" ItemsSource="{Binding Primes}">
+                    <DataGrid x:Name="GrillePrimes" ItemsSource="{Binding Primes}" SelectedItem="{Binding PrimeChoisie}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
-                            <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="200"/>
+                            <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="240" ElementStyle="{StaticResource ColTexte}"/>
                             <DataGridTextColumn Header="Compte" Binding="{Binding Compte}" Width="80"/>
                             <DataGridTextColumn Header="Ancien montant" Binding="{Binding AncienMontant, StringFormat=N0, ValidatesOnExceptions=True}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Nouveau montant" Binding="{Binding NouveauMontant, StringFormat=N0, ValidatesOnExceptions=True}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
-                            <DataGridTemplateColumn Header="Date d'effet" Width="120">
+                            <DataGridTemplateColumn Header="Date d'effet" Width="150">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate><DatePicker SelectedDate="{Binding DateEffet, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0"/></DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -184,14 +197,14 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="6. Budget">
+            <TabItem Header="6. Budget" ToolTip="Ctrl+6">
                 <DockPanel Margin="8">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Aide}"
                                Text="Budget voté, budget actuel, exécution et demande sont repris de l'import ; ajustements et observations sont à vous. Résultat = budget actuel − sorties + entrées ; projet = résultat + ajustement."/>
                     <DataGrid ItemsSource="{Binding Budget}" FrozenColumnCount="2">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Compte" Binding="{Binding CodeAffiche}" IsReadOnly="True" Width="70"/>
-                            <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" IsReadOnly="True" Width="260"/>
+                            <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" IsReadOnly="True" Width="260" ElementStyle="{StaticResource ColTexte}"/>
                             <DataGridTextColumn Header="Budget voté" Binding="{Binding BudgetVote, StringFormat=N0, ValidatesOnExceptions=True}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Budget actuel" Binding="{Binding BudgetActuel, StringFormat=N0, ValidatesOnExceptions=True}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Exécution" Binding="{Binding Execution, StringFormat=N0, ValidatesOnExceptions=True}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
@@ -208,14 +221,14 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="7. Récap et fiche">
+            <TabItem Header="7. Récap et fiche" ToolTip="Ctrl+7">
                 <Grid Margin="8">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="2*"/></Grid.RowDefinitions>
                     <TextBlock Style="{StaticResource Titre}" Text="Récap des entrées et sorties"/>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Recap}" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Compte" Binding="{Binding Code}" Width="70"/>
-                            <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" Width="*"/>
+                            <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" Width="*" MinWidth="240" ElementStyle="{StaticResource ColTexte}"/>
                             <DataGridTextColumn Header="Sorties rappel" Binding="{Binding SortiesRappel, StringFormat=N0}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Sorties encours" Binding="{Binding SortiesEncours, StringFormat=N0}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Sorties total" Binding="{Binding SortiesTotal, StringFormat=N0}" Width="110" ElementStyle="{StaticResource ColMontant}"/>
@@ -237,7 +250,7 @@
                             </Style>
                         </DataGrid.RowStyle>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" Width="*"/>
+                            <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" Width="*" MinWidth="240" ElementStyle="{StaticResource ColTexte}"/>
                             <DataGridTextColumn Header="Budget actuel" Binding="{Binding BudgetActuel, StringFormat=N0}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Sorties" Binding="{Binding Sorties, StringFormat=N0}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Entrées" Binding="{Binding Entrees, StringFormat=N0}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
@@ -251,11 +264,11 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="8. Exporter">
+            <TabItem Header="8. Exporter" ToolTip="Ctrl+8">
                 <StackPanel Margin="16" MaxWidth="700" HorizontalAlignment="Left">
                     <TextBlock Style="{StaticResource Titre}" Text="Exporter la fiche et le récap"/>
                     <TextBlock Style="{StaticResource Aide}" Text="Quatre fichiers sont écrits dans le dossier choisi : la fiche budget et le récap, chacun en Excel (valeurs, sans liens) et en PDF."/>
-                    <Button Style="{StaticResource BoutonPrincipal}" Content="Choisir le dossier et exporter…" Command="{Binding ExporterCommand}" HorizontalAlignment="Left"/>
+                    <Button Style="{StaticResource BoutonPrincipal}" Content="Choisir le dossier et exporter…" Command="{Binding ExporterCommand}" HorizontalAlignment="Left" ToolTip="Ctrl+E"/>
                 </StackPanel>
             </TabItem>
         </TabControl>

@@ -47,7 +47,9 @@ public partial class DossierViewModel : ObservableObject
         Recalculer();
     }
 
-    public string Titre => $"{_d.Epn?.Sigle} — {_d.Epn?.Nom} — exercice {_d.Annee}";
+    /// <summary>Fil d'Ariane : « CIT · Côte d'Ivoire Tourisme · exercice 2027 », sans répéter un nom égal au sigle.</summary>
+    public string Titre => string.Join(" · ", new[] { _d.Epn?.Sigle, _d.Epn?.Nom, $"exercice {_d.Annee}" }
+        .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase));
     public string Sigle => _d.Epn?.Sigle ?? "";
     public int Annee => _d.Annee;
     public ParametresExercice Parametres { get; private set; }
@@ -57,6 +59,57 @@ public partial class DossierViewModel : ObservableObject
     /// <summary>Onglet sélectionné : les onglets suivent l'ordre de <see cref="Etape"/>.</summary>
     public int EtapeIndex { get => (int)Etape; set => Etape = (Etape)value; }
     partial void OnEtapeChanged(Etape value) => OnPropertyChanged(nameof(EtapeIndex));
+
+    /// <summary>Ctrl+1 à Ctrl+8 : ouvre l'étape de ce numéro.</summary>
+    [RelayCommand]
+    void AllerEtape(string? numero)
+    {
+        if (int.TryParse(numero, out var n) && n >= 1 && n <= Enum.GetValues<Etape>().Length) Etape = (Etape)(n - 1);
+    }
+
+    /// <summary>Lignes choisies dans les grilles (une anomalie cliquée y amène).</summary>
+    [ObservableProperty] private LigneGlissement? _glissementChoisi;
+    [ObservableProperty] private LigneSortie? _sortieChoisie;
+    [ObservableProperty] private LignePrime? _primeChoisie;
+
+    /// <summary>
+    /// Une anomalie cliquée (bandeau ou Notifications) ouvre l'onglet où elle se corrige et y choisit sa ligne.
+    /// Les messages suivent les formats de CalculDossier et de <see cref="IntegrerLecture"/>.
+    /// </summary>
+    [RelayCommand]
+    void AllerAnomalie(string? message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        static int? Rang(string m) =>
+            System.Text.RegularExpressions.Regex.Match(m, @"ligne (\d+) sans matricule") is { Success: true } r ? int.Parse(r.Groups[1].Value) : null;
+        static string Qui(string matricule, string nom) => string.IsNullOrWhiteSpace(matricule) ? nom : $"{matricule} ({nom})";
+        static T? Trouver<T>(IList<T> lignes, string m, string quoi, Func<T, string> matricule, Func<T, string> nom) where T : class =>
+            Rang(m) is int r ? (r <= lignes.Count ? lignes[r - 1] : null)
+            : lignes.FirstOrDefault(l => (matricule(l) != "" || nom(l) != "") && m.StartsWith($"{quoi} {Qui(matricule(l), nom(l))}", StringComparison.Ordinal))
+              ?? lignes.FirstOrDefault(l => matricule(l) != "" && m.Contains(matricule(l), StringComparison.Ordinal));
+
+        if (message.StartsWith("Glissement", StringComparison.Ordinal) || message.StartsWith("À vérifier, agent", StringComparison.Ordinal))
+        {
+            Etape = Etape.Glissements;
+            GlissementChoisi = Trouver(Glissements, message, "Glissement", l => l.Matricule, l => l.Nom)
+                ?? Glissements.FirstOrDefault(l => l.Nom != "" && message.Contains(l.Nom, StringComparison.Ordinal));
+        }
+        else if (message.StartsWith("Sortie", StringComparison.Ordinal) || message.StartsWith("Retraites", StringComparison.Ordinal))
+        {
+            Etape = Etape.Sorties;
+            SortieChoisie = Trouver(Sorties, message, "Sortie", l => l.Matricule, l => l.Nom);
+        }
+        else if (message.StartsWith("Prime", StringComparison.Ordinal) || message.StartsWith("Autres primes", StringComparison.Ordinal))
+        {
+            Etape = Etape.AutresPrimes;
+            PrimeChoisie = Trouver(Primes, message, "Prime", l => l.Matricule, l => l.Nom);
+        }
+        else if (message.StartsWith("Budget", StringComparison.Ordinal) || message.StartsWith("À vérifier, compte", StringComparison.Ordinal)
+                 || message.StartsWith("Compte", StringComparison.Ordinal))
+            Etape = Etape.Budget;
+        else if (message.StartsWith("À vérifier", StringComparison.Ordinal))
+            Etape = Etape.Controle;
+    }
     [ObservableProperty] private ControleImportViewModel? _controle;
     [ObservableProperty] private bool _importEnCours;
     [ObservableProperty] private string _progression = "";

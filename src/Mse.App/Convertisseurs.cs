@@ -40,3 +40,28 @@ public sealed class BoolVersVisibilite : IValueConverter
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>
+/// Indice ou montant à zéro affiché vide : une donnée absente ne doit pas ressembler à un vrai zéro.
+/// Une cellule vidée par l'utilisateur redevient zéro.
+/// </summary>
+public sealed class ZeroVersVide : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch
+    {
+        int i when i == 0 => "",
+        decimal d when d == 0 => "",
+        IFormattable f when parameter is string format => f.ToString(format, culture),
+        _ => value,
+    };
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var t = (value as string)?.Trim() ?? "";
+        var cible = Nullable.GetUnderlyingType(targetType) ?? targetType;
+        if (t.Length == 0) return System.Convert.ChangeType(0, cible, culture);
+        // Même tolérance que la saisie habituelle : espaces de milliers (insécables compris) retirés.
+        t = t.Replace(" ", "").Replace("\u00A0", "").Replace("\u202F", "");
+        return System.Convert.ChangeType(decimal.Parse(t, NumberStyles.Number, culture), cible, culture);
+    }
+}

@@ -28,23 +28,15 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <DataGrid ItemsSource="{Binding Glissements}" SelectedItem="{Binding LigneChoisie}">
-                    <DataGrid.RowStyle>
-                        <Style TargetType="DataGridRow">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding AVerifier}" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource AVerifier}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.RowStyle>
+                <DataGrid ItemsSource="{Binding Glissements}" SelectedItem="{Binding LigneChoisie}" RowStyle="{StaticResource LigneAVerifier}">
                     <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="État" Width="92" IsReadOnly="True" CellTemplate="{StaticResource PastilleAVerifier}"/>
                         <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
                         <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="*"/>
                         <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
                         <DataGridTextColumn Header="Ancien indice" Binding="{Binding AncienIndice, ValidatesOnExceptions=True}" Width="70"/>
                         <DataGridTextColumn Header="Nouvel indice" Binding="{Binding NouvelIndice, ValidatesOnExceptions=True}" Width="70"/>
-                        <DataGridTemplateColumn Header="Date d'effet" Width="120">
+                        <DataGridTemplateColumn Header="Date d'effet" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate><DatePicker SelectedDate="{Binding DateEffet, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0"/></DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -53,20 +45,11 @@
                         <DataGridTextColumn Header="Brut imposable" Binding="{Binding BrutImposable, StringFormat=N0, ValidatesOnExceptions=True}" Width="95"/>
                     </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock Grid.Row="1" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#7A4B00" Text="{Binding LigneChoisie.TexteAnomalies}"/>
+                <TextBlock Grid.Row="1" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource AVerifierTexte}" Text="{Binding LigneChoisie.TexteAnomalies}"/>
                 <TextBlock Grid.Row="2" Style="{StaticResource Titre}" FontSize="15" Margin="0,10,0,4" Text="Budget lu (notification, projet de l'EPN et état SIGOBE)"/>
-                <DataGrid Grid.Row="3" ItemsSource="{Binding Budget}">
-                    <DataGrid.RowStyle>
-                        <Style TargetType="DataGridRow">
-                            <Setter Property="ToolTip" Value="{Binding TexteAnomalies}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding AVerifier}" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource AVerifier}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.RowStyle>
+                <DataGrid Grid.Row="3" ItemsSource="{Binding Budget}" RowStyle="{StaticResource LigneAVerifier}">
                     <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="État" Width="92" IsReadOnly="True" CellTemplate="{StaticResource PastilleAVerifier}"/>
                         <DataGridTextColumn Header="Compte" Binding="{Binding Compte}" IsReadOnly="True" Width="80"/>
                         <DataGridTextColumn Header="Budget voté" Binding="{Binding BudgetVote, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
                         <DataGridTextColumn Header="Budget actuel" Binding="{Binding BudgetActuel, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
@@ -78,7 +61,7 @@
                 <Expander Grid.Row="4" Header="Autres points relevés à la lecture et pages du dossier" Margin="0,8,0,0">
                     <ScrollViewer MaxHeight="160">
                         <StackPanel>
-                            <ItemsControl ItemsSource="{Binding AnomaliesGenerales}" Foreground="#7A4B00"/>
+                            <ItemsControl ItemsSource="{Binding AnomaliesGenerales}" Foreground="{StaticResource AVerifierTexte}"/>
                             <ItemsControl ItemsSource="{Binding PagesClassees}" Foreground="{StaticResource TexteDiscret}" Margin="0,6,0,0"/>
                         </StackPanel>
                     </ScrollViewer>
