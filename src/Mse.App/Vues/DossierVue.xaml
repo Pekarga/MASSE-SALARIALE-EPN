@@ -20,7 +20,7 @@
                 <StackPanel Margin="0,4,0,0">
                     <TextBlock Style="{StaticResource Titre}" Text="Importer le dossier de l'EPN"/>
                     <TextBlock Style="{StaticResource Aide}" MaxWidth="900" HorizontalAlignment="Left"
-                               Text="Déposez les PDF (scannés ou non) dans les zones ci-dessous. Toutes les pièces sont lues ensemble ; rien n'entre dans le calcul avant votre contrôle à l'étape suivante. Un dossier de 80 pages scannées prend quelques minutes."/>
+                               Text="Déposez les PDF (scannés ou non) dans les zones ci-dessous. Toutes les pièces sont lues ensemble, puis le calcul s'enchaîne : glissements, budget, récap et fiche. Les points douteux restent en ambre et dans « Notifications » ; corrigez-les dans les onglets, la fiche se recalcule. Un dossier de 80 pages scannées prend quelques minutes."/>
                     <ItemsControl ItemsSource="{Binding Zones}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
@@ -70,7 +70,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="2. Contrôler l'import">
+            <TabItem Header="2. Pièces lues">
                 <Grid>
                     <ContentControl Content="{Binding Controle}" Visibility="{Binding Controle, Converter={StaticResource Visible}}">
                         <ContentControl.ContentTemplate>
@@ -88,9 +88,22 @@
                         <Button Content="Ajouter un agent" Command="{Binding AjouterGlissementCommand}"/>
                         <Button Content="Supprimer la ligne" Command="{Binding SupprimerGlissementCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrilleGlissements}"/>
                         <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                   Text="Ancien indice du bulletin, nouvel indice de l'acte. Les montants se recalculent à chaque modification."/>
+                                   Text="Ancien indice du bulletin, nouvel indice de l'acte. Lignes en ambre : point relevé à la lecture (survolez la ligne). Les montants se recalculent à chaque modification."/>
                     </StackPanel>
                     <DataGrid x:Name="GrilleGlissements" ItemsSource="{Binding Glissements}" FrozenColumnCount="2">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="ToolTip" Value="{Binding TexteAnomalies}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AVerifier}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource AVerifier}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AVerifier}" Value="False">
+                                        <Setter Property="ToolTip" Value="{x:Null}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
                             <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="200"/>

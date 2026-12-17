@@ -29,6 +29,11 @@ public sealed class LigneGlissement(GlissementSaisi e, Action modifie) : LigneEd
 {
     public GlissementSaisi Entite => e;
     public string Origine => e.Origine == "import" ? "Import" : "Saisie";
+
+    string _anomalies = "";
+    /// <summary>Points relevés à la dernière lecture des pièces (non enregistrés) : la ligne s'affiche en ambre.</summary>
+    public string TexteAnomalies { get => _anomalies; set { if (SetProperty(ref _anomalies, value)) OnPropertyChanged(nameof(AVerifier)); } }
+    public bool AVerifier => _anomalies.Length > 0;
     public string Matricule { get => e.Matricule; set => Ecrire(e.Matricule, value, v => e.Matricule = v); }
     public string Nom { get => e.Nom; set => Ecrire(e.Nom, value, v => e.Nom = v); }
     public string Emploi { get => e.Emploi; set => Ecrire(e.Emploi, value, v => e.Emploi = v); }

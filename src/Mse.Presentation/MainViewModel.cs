@@ -27,7 +27,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>Bouton « Notifications » : les lignes non calculées ou ignorées du dossier ouvert.</summary>
     public System.Collections.ObjectModel.ObservableCollection<string> Notifications =>
-        Courant is DossierViewModel d ? d.Erreurs : Aucune;
+        Courant is DossierViewModel d ? d.Notifications : Aucune;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Titre), nameof(HorsAccueil), nameof(Notifications))]

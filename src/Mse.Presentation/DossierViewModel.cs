@@ -1,3 +1,5 @@
+using Mse.Import.Pdf;
+using Mse.Import;
 using Mse.Import.Pieces;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -65,6 +67,10 @@ public partial class DossierViewModel : ObservableObject
     public ObservableCollection<LignePrime> Primes { get; } = [];
     public ObservableCollection<LigneBudget> Budget { get; } = [];
     public ObservableCollection<string> Erreurs { get; } = [];
+    /// <summary>Bouton « Notifications » : lignes non calculées, puis points à vérifier de la dernière lecture.</summary>
+    public ObservableCollection<string> Notifications { get; } = [];
+    IReadOnlyList<string> _anomaliesLecture = [];
+    Dictionary<string, string> _anomaliesParAgent = [];
     public ObservableCollection<LigneFicheCalculee> Fiche { get; } = [];
     public ObservableCollection<LigneRecap> Recap { get; } = [];
     public ResultatDossier? Resultat { get; private set; }
@@ -79,6 +85,7 @@ public partial class DossierViewModel : ObservableObject
         foreach (var l in Primes) l.Afficher(r.Primes.FirstOrDefault(x => ReferenceEquals(x.Saisie, l.Entite)).Resultat);
         foreach (var l in Budget) l.Afficher(r.Fiche.FirstOrDefault(f => f.Code == l.Compte));
         Remplacer(Erreurs, r.Erreurs);
+        Remplacer(Notifications, r.Erreurs.Concat(_anomaliesLecture));
         Remplacer(Fiche, r.Fiche);
         Remplacer(Recap, PlanComptes.Fiche.Where(c => !c.EstSousTotal)
             .Select(c => (c, s: r.SortiesParCompte.GetValueOrDefault(c.Code), e: r.EntreesParCompte.GetValueOrDefault(c.Code)))
@@ -177,8 +184,7 @@ public partial class DossierViewModel : ObservableObject
         {
             var prog = new Progress<(int Page, int Total)>(p => Progression = $"Lecture de la page {p.Page} sur {p.Total}…");
             var (proposition, pages) = await _import.LireAsync(fichiers, Parametres, prog, _annulation.Token);
-            Controle = new ControleImportViewModel(proposition, pages, ValiderImport);
-            Etape = Etape.Controle;
+            IntegrerLecture(proposition, pages);
         }
         catch (OperationCanceledException) { Progression = "Import annulé."; }
         catch (Mse.Import.Ocr.OcrIndisponibleException e) { _dialogues.Erreur(e.Message); }
@@ -197,17 +203,44 @@ public partial class DossierViewModel : ObservableObject
     [RelayCommand]
     void AnnulerImport() => _annulation?.Cancel();
 
-    void ValiderImport(IEnumerable<Mse.Calcul.Glissements.AgentGlissement> glissements, IEnumerable<Mse.Import.BudgetLu> budget)
+    /// <summary>
+    /// Lecture terminée (ABDEL, 17/12 : calcul automatique) : tout ce qui a été lu entre dans le dossier et le calcul
+    /// s'enchaîne. Les lignes incomplètes ne sont pas calculées et sont signalées ; les points douteux restent en ambre
+    /// et dans Notifications. L'onglet de contrôle garde les pièces lues, page scannée à côté, pour corriger.
+    /// </summary>
+    public void IntegrerLecture(PropositionImport proposition, IReadOnlyList<PageImage> pages)
+    {
+        Controle = new ControleImportViewModel(proposition, pages, ValiderImport);
+        _anomaliesParAgent = proposition.Glissements.Where(g => g.Anomalies.Count > 0 && g.Agent.Matricule != "")
+            .GroupBy(g => g.Agent.Matricule).ToDictionary(x => x.Key, x => string.Join(" ; ", x.SelectMany(g => g.Anomalies)));
+        _anomaliesLecture =
+        [
+            .. proposition.Glissements.Where(g => g.Anomalies.Count > 0)
+                .Select(g => $"À vérifier, agent {(g.Agent.Matricule != "" ? g.Agent.Matricule : g.Agent.Nom)} : {string.Join(" ; ", g.Anomalies)}"),
+            .. proposition.Budget.Where(b => b.AVerifier).Select(b => $"À vérifier, compte {b.Compte} : {string.Join(" ; ", b.Anomalies)}"),
+            .. proposition.Anomalies.Select(a => $"À vérifier : {a}"),
+        ];
+        Appliquer(proposition.Glissements.Select(g => g.Agent), proposition.Budget);
+    }
+
+    /// <summary>Corrections faites dans l'onglet de contrôle : réappliquées au dossier.</summary>
+    void ValiderImport(IEnumerable<Mse.Calcul.Glissements.AgentGlissement> glissements, IEnumerable<BudgetLu> budget) =>
+        Appliquer(glissements, budget);
+
+    void Appliquer(IEnumerable<Mse.Calcul.Glissements.AgentGlissement> glissements, IEnumerable<BudgetLu> budget)
     {
         AppliquerImport.Appliquer(_d, glissements, budget);
         _chargement = true;
         Glissements.Clear();
-        foreach (var g in _d.Glissements) Glissements.Add(new LigneGlissement(g, Recalculer));
+        foreach (var g in _d.Glissements)
+            Glissements.Add(new LigneGlissement(g, Recalculer)
+            {
+                TexteAnomalies = g.Origine == AppliquerImport.OrigineImport ? _anomaliesParAgent.GetValueOrDefault(g.Matricule, "") : "",
+            });
         _chargement = false;
         Recalculer();
-        Controle = null;
         Progression = "";
-        Etape = Etape.Glissements;
+        Etape = Etape.Recap;
     }
 
     /// <summary>Étape 7 : fiche et récap, en Excel et en PDF, dans le dossier choisi.</summary>

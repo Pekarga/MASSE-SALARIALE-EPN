@@ -115,11 +115,6 @@ public class EcransTests
                 [Page("projet-budget", 2), Page("sigobe", 11), Page("etat-glissements", 29), Page("certificat-agent1", 32),
                  Page("acte-agent1", 35), Page("bulletin-agent1", 36)], ParametresExercice.Exercice2027);
             var images = new[] { 2, 11, 29, 32, 35, 36 }.Select(n => new PageImage(n, [], false, null)).ToList();
-            var controle = new ControleImportViewModel(prop, images, (g, b) =>
-            {
-                Mse.Application.AppliquerImport.Appliquer(db.Dossiers.Single(), g, b);
-                db.SaveChanges();
-            });
             d.Zones[0].Fichiers.Add(new FichierChoisi(@"C:\Dossiers\DOSSIERS MS CIT.pdf"));
             d.Zones[1].Fichiers.Add(new FichierChoisi(@"C:\Dossiers\Situation d'exécution CIT 2026.pdf"));
             d.EtapeIndex = 0;
@@ -130,8 +125,8 @@ public class EcransTests
             Capturer(f, "4a-controle-sans-import");
             Assert.DoesNotContain(Descendants(f).OfType<Mse.App.Vues.ControleImportVue>(), v => v.IsVisible);
 
-            d.Controle = controle;
-            controle.LigneChoisie = controle.Glissements[0];
+            d.IntegrerLecture(prop, images);   // calcul automatique après lecture (ABDEL, 17/12)
+            d.Controle!.LigneChoisie = d.Controle.Glissements[0];
 
             string[] noms = ["3-import", "4-controle", "5-glissements", "6-sorties", "7-primes", "8-budget", "9-recap-fiche", "10-export"];
             for (int i = 0; i < noms.Length; i++)

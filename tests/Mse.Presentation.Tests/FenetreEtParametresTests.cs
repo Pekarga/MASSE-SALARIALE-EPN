@@ -50,7 +50,7 @@ public class FenetreEtParametresTests : Base
         var d = Assert.IsType<DossierViewModel>(m.Courant);
         d.AjouterGlissementCommand.Execute(null); // ligne vide : non calculée, donc signalée
         Assert.NotEmpty(m.Notifications);
-        Assert.Same(d.Erreurs, m.Notifications);
+        Assert.Same(d.Notifications, m.Notifications);
         m.RetourCommand.Execute(null);
         Assert.Empty(m.Notifications);
     }

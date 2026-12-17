@@ -9,12 +9,12 @@
         </Grid.ColumnDefinitions>
         <DockPanel>
             <StackPanel DockPanel.Dock="Top">
-                <TextBlock Style="{StaticResource Titre}" Text="Contrôler ce qui a été lu"/>
+                <TextBlock Style="{StaticResource Titre}" Text="Pièces lues"/>
                 <TextBlock Style="{StaticResource Aide}"
-                           Text="Les lignes en ambre ont au moins un point à vérifier. Cliquez une ligne pour voir sa page scannée à droite, corrigez les cellules si besoin, puis validez. Tant qu'un agent n'a pas son matricule, ses deux indices et sa date d'effet, la validation reste bloquée."/>
+                           Text="Pièces lues, déjà reprises dans le calcul. Les lignes en ambre ont un point à vérifier : cliquez une ligne pour voir sa page scannée à droite. Corrigez ici puis « Réappliquer les corrections », ou directement dans les onglets suivants."/>
             </StackPanel>
             <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Content="Valider l'import" Command="{Binding ValiderCommand}" Margin="0"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Content="Réappliquer les corrections" Command="{Binding ValiderCommand}" Margin="0"/>
                 <Button DockPanel.Dock="Left" Content="Retirer la ligne" Command="{Binding RetirerLigneCommand}" CommandParameter="{Binding LigneChoisie}"/>
                 <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Erreur}" Margin="8,0"
                            Text="{Binding LignesIncompletes, StringFormat='{}{0} agent(s) encore incomplet(s)'}"
