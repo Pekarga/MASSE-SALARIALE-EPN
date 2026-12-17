@@ -42,6 +42,7 @@ public class CalculAutomatiqueTests : Base
         Assert.Contains("certificat", agent1.TexteAnomalies);
         Assert.Contains(d.Notifications, n => n.Contains("100001A") && n.Contains("certificat"));
         Assert.Contains(d.Notifications, n => n.Contains("non calculé"));        // agents sans indices
+        Assert.True(d.Glissements.Single(g => g.Matricule == "" && g.Nom.StartsWith("AGENTTROIS")).AVerifier); // matricule illisible
     }
 
     [Fact]

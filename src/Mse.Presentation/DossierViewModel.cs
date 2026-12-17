@@ -211,8 +211,8 @@ public partial class DossierViewModel : ObservableObject
     public void IntegrerLecture(PropositionImport proposition, IReadOnlyList<PageImage> pages)
     {
         Controle = new ControleImportViewModel(proposition, pages, ValiderImport);
-        _anomaliesParAgent = proposition.Glissements.Where(g => g.Anomalies.Count > 0 && g.Agent.Matricule != "")
-            .GroupBy(g => g.Agent.Matricule).ToDictionary(x => x.Key, x => string.Join(" ; ", x.SelectMany(g => g.Anomalies)));
+        _anomaliesParAgent = proposition.Glissements.Where(g => g.Anomalies.Count > 0)
+            .GroupBy(g => Cle(g.Agent.Matricule, g.Agent.Nom)).ToDictionary(x => x.Key, x => string.Join(" ; ", x.SelectMany(g => g.Anomalies)));
         _anomaliesLecture =
         [
             .. proposition.Glissements.Where(g => g.Anomalies.Count > 0)
@@ -222,6 +222,8 @@ public partial class DossierViewModel : ObservableObject
         ];
         Appliquer(proposition.Glissements.Select(g => g.Agent), proposition.Budget);
     }
+
+    static string Cle(string matricule, string nom) => matricule != "" ? matricule : "nom:" + nom.Trim();
 
     /// <summary>Corrections faites dans l'onglet de contrôle : réappliquées au dossier.</summary>
     void ValiderImport(IEnumerable<Mse.Calcul.Glissements.AgentGlissement> glissements, IEnumerable<BudgetLu> budget) =>
@@ -235,7 +237,7 @@ public partial class DossierViewModel : ObservableObject
         foreach (var g in _d.Glissements)
             Glissements.Add(new LigneGlissement(g, Recalculer)
             {
-                TexteAnomalies = g.Origine == AppliquerImport.OrigineImport ? _anomaliesParAgent.GetValueOrDefault(g.Matricule, "") : "",
+                TexteAnomalies = g.Origine == AppliquerImport.OrigineImport ? _anomaliesParAgent.GetValueOrDefault(Cle(g.Matricule, g.Nom), "") : "",
             });
         _chargement = false;
         Recalculer();
