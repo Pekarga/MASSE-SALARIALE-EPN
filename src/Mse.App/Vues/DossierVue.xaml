@@ -100,13 +100,12 @@
 
             <TabItem Header="3. Glissements" ToolTip="Ctrl+3">
                 <DockPanel Margin="8">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button Content="Ajouter un agent" Command="{Binding AjouterGlissementCommand}"/>
-                        <Button Content="Supprimer la ligne" Command="{Binding SupprimerGlissementCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrilleGlissements}"/>
-                        <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                   TextWrapping="Wrap" MaxWidth="640"
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="True">
+                        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Content="Ajouter un agent" Command="{Binding AjouterGlissementCommand}"/>
+                        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Content="Supprimer la ligne" Command="{Binding SupprimerGlissementCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrilleGlissements}"/>
+                        <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
                                    Text="Ancien indice du bulletin, nouvel indice de l'acte. « À vérifier » : point relevé à la lecture, détaillé sous la grille pour la ligne choisie. Les montants se recalculent à chaque modification."/>
-                    </StackPanel>
+                    </DockPanel>
                     <!-- Motif du point à vérifier pour la ligne choisie : lisible sans souris. -->
                     <Border DockPanel.Dock="Bottom" Background="{StaticResource AVerifier}" Padding="10,6" Margin="0,6,0,0"
                             Visibility="{Binding GlissementChoisi.AVerifier, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
@@ -142,12 +141,12 @@
 
             <TabItem Header="4. Retraites et décès" ToolTip="Ctrl+4">
                 <DockPanel Margin="8">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button Content="Ajouter un agent" Command="{Binding AjouterSortieCommand}"/>
-                        <Button Content="Supprimer la ligne" Command="{Binding SupprimerSortieCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrilleSorties}"/>
-                        <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="True">
+                        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Content="Ajouter un agent" Command="{Binding AjouterSortieCommand}"/>
+                        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Content="Supprimer la ligne" Command="{Binding SupprimerSortieCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrilleSorties}"/>
+                        <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
                                    Text="Départs de l'année N sur 12 mois. Primes : « 663100 = 50 000 ; 663500 = 20 000 » (montants mensuels du bulletin)."/>
-                    </StackPanel>
+                    </DockPanel>
                     <DataGrid x:Name="GrilleSorties" ItemsSource="{Binding Sorties}" SelectedItem="{Binding SortieChoisie}">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="Motif" Width="90">
@@ -171,12 +170,12 @@
 
             <TabItem Header="5. Autres primes" ToolTip="Ctrl+5">
                 <DockPanel Margin="8">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button Content="Ajouter une ligne" Command="{Binding AjouterPrimeCommand}"/>
-                        <Button Content="Supprimer la ligne" Command="{Binding SupprimerPrimeCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrillePrimes}"/>
-                        <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0"
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="True">
+                        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Content="Ajouter une ligne" Command="{Binding AjouterPrimeCommand}"/>
+                        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Content="Supprimer la ligne" Command="{Binding SupprimerPrimeCommand}" CommandParameter="{Binding SelectedItem, ElementName=GrillePrimes}"/>
+                        <TextBlock Style="{StaticResource Aide}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
                                    Text="Montant en hausse : entrée ; en baisse : sortie. Primes trimestrielles (663910 à 663930) comptées par trimestre."/>
-                    </StackPanel>
+                    </DockPanel>
                     <DataGrid x:Name="GrillePrimes" ItemsSource="{Binding Primes}" SelectedItem="{Binding PrimeChoisie}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="90"/>
@@ -211,7 +210,7 @@
                             <DataGridTextColumn Header="Sorties" Binding="{Binding Sorties, StringFormat=N0}" IsReadOnly="True" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Entrées" Binding="{Binding Entrees, StringFormat=N0}" IsReadOnly="True" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Résultat" Binding="{Binding Resultat, StringFormat=N0}" IsReadOnly="True" Width="105" ElementStyle="{StaticResource ColMontant}"/>
-                            <DataGridTextColumn Header="Ajustement" Binding="{Binding Ajustement, StringFormat=N0, ValidatesOnExceptions=True}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
+                            <DataGridTextColumn Header="Ajustement" Binding="{Binding Ajustement, StringFormat=N0, ValidatesOnExceptions=True}" Width="112" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Projet" Binding="{Binding Projet, StringFormat=N0}" IsReadOnly="True" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Demande de l'EPN" Binding="{Binding DemandeEpn, StringFormat=N0, ValidatesOnExceptions=True}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Écart" Binding="{Binding Ecart, StringFormat=N0}" IsReadOnly="True" Width="100" ElementStyle="{StaticResource ColMontant}"/>
@@ -255,7 +254,7 @@
                             <DataGridTextColumn Header="Sorties" Binding="{Binding Sorties, StringFormat=N0}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Entrées" Binding="{Binding Entrees, StringFormat=N0}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Résultat" Binding="{Binding Resultat, StringFormat=N0}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
-                            <DataGridTextColumn Header="Ajustement" Binding="{Binding Ajustement, StringFormat=N0}" Width="100" ElementStyle="{StaticResource ColMontant}"/>
+                            <DataGridTextColumn Header="Ajustement" Binding="{Binding Ajustement, StringFormat=N0}" Width="112" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Projet" Binding="{Binding Projet, StringFormat=N0}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Demande" Binding="{Binding DemandeEpn, StringFormat=N0}" Width="105" ElementStyle="{StaticResource ColMontant}"/>
                             <DataGridTextColumn Header="Écart" Binding="{Binding Ecart, StringFormat=N0}" Width="100" ElementStyle="{StaticResource ColMontant}"/>

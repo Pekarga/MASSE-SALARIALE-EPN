@@ -131,6 +131,7 @@
     <!-- Bouton noir du bandeau (choix de l'écran). -->
     <Style x:Key="BoutonNoir" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{StaticResource Noir}"/>
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="Template">
             <Setter.Value>
