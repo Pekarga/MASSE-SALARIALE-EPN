@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Mse.Calcul\Mse.Calcul.csproj" />
+    <ProjectReference Include="..\Mse.Donnees\Mse.Donnees.csproj" />
+    <ProjectReference Include="..\Mse.Import\Mse.Import.csproj" />
+    <ProjectReference Include="..\Mse.Etats\Mse.Etats.csproj" />
+  </ItemGroup>
+</Project>

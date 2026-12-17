@@ -1,0 +1,368 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Mse.App">
+    <!--
+        Design demandé par ABDEL (16/12) : celui des applications budgétaires de l'État qu'il utilise.
+        Bandeau anthracite, bande d'accueil rayée, bouton orange « Notifications », sections en bandes gris clair,
+        cartes blanches à filet gris, boutons gris. Fond blanc, texte gris foncé, Segoe UI.
+        Revue de design du 17/12 : tout texte atteint 4,5:1 de contraste (boutons gris à texte anthracite ≈ 10:1,
+        Notifications à texte noir sur orange 8,8:1, action principale anthracite à texte blanc 13:1).
+    -->
+    <Color x:Key="CouleurAnthracite">#2D2D2D</Color>
+    <SolidColorBrush x:Key="Anthracite" Color="{StaticResource CouleurAnthracite}"/>
+    <SolidColorBrush x:Key="BandeAccueil" Color="#3B3B3B"/>
+    <SolidColorBrush x:Key="Noir" Color="#111111"/>
+    <SolidColorBrush x:Key="Orange" Color="#F29F3D"/>
+    <SolidColorBrush x:Key="OrangeFonce" Color="#DE8A26"/>
+    <SolidColorBrush x:Key="Fond" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Surface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Section" Color="#F2F2F2"/>
+    <SolidColorBrush x:Key="Texte" Color="#333333"/>
+    <SolidColorBrush x:Key="TexteDiscret" Color="#6B6B6B"/>
+    <SolidColorBrush x:Key="TexteClair" Color="#BDBDBD"/>
+    <SolidColorBrush x:Key="Trait" Color="#D6D6D6"/>
+    <SolidColorBrush x:Key="Bouton" Color="#E4E4E4"/>
+    <SolidColorBrush x:Key="BoutonSurvol" Color="#D2D2D2"/>
+    <SolidColorBrush x:Key="BoutonBord" Color="#B8B8B8"/>
+    <SolidColorBrush x:Key="TexteInactif" Color="#8A8A8A"/>
+    <SolidColorBrush x:Key="AVerifierTexte" Color="#7A4B00"/>
+    <SolidColorBrush x:Key="AVerifier" Color="#FFF1C9"/>
+    <SolidColorBrush x:Key="Erreur" Color="#B3261E"/>
+    <SolidColorBrush x:Key="EnteteGrille" Color="#F2F2F2"/>
+    <SolidColorBrush x:Key="Selection" Color="#E6E6E6"/>
+
+    <!-- Rayures fines de la bande d'accueil. -->
+    <DrawingBrush x:Key="Rayures" TileMode="Tile" Viewport="0,0,7,7" ViewportUnits="Absolute" Opacity="0.35">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Geometry="M0,7 L7,0">
+                <GeometryDrawing.Pen><Pen Brush="#5A5A5A" Thickness="1"/></GeometryDrawing.Pen>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <local:OctetsVersImage x:Key="OctetsVersImage"/>
+    <local:BoolVersVisibilite x:Key="Visible"/>
+    <local:ZeroVersVide x:Key="ZeroVide"/>
+
+    <Style TargetType="{x:Type Window}">
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="Background" Value="{StaticResource Fond}"/>
+    </Style>
+
+    <!-- Bande de section gris clair (« Mon tableau de bord », « Accès rapide »). -->
+    <Style x:Key="BandeSection" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Section}"/>
+        <Setter Property="Padding" Value="28,16"/>
+        <Setter Property="Margin" Value="0,0,0,20"/>
+    </Style>
+    <Style x:Key="TitreSection" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+    </Style>
+    <!-- Carte blanche à filet gris. -->
+    <Style x:Key="Carte" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="26,22"/>
+    </Style>
+
+    <Style x:Key="Titre" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+    <Style x:Key="Aide" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+    <Style x:Key="Etiquette" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+
+    <!-- Boutons : gris clair à filet, texte anthracite ; survol plus foncé ; inactif pâli et sans filet. -->
+    <Style TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="Background" Value="{StaticResource Bouton}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="20,9"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Fond" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="2"
+                            BorderBrush="{StaticResource BoutonBord}" BorderThickness="1">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource BoutonSurvol}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Fond" Property="BorderBrush" Value="{StaticResource Noir}"/>
+                            <Setter TargetName="Fond" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource Section}"/>
+                            <Setter TargetName="Fond" Property="BorderBrush" Value="{StaticResource Section}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TexteInactif}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Action principale : anthracite, texte blanc, en gras (une seule par écran). -->
+    <Style x:Key="BoutonPrincipal" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="{StaticResource Anthracite}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Noir}"/></Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Bouton noir du bandeau (choix de l'écran). -->
+    <Style x:Key="BoutonNoir" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{StaticResource Noir}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Fond" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="#000000"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Lien en capitales du bandeau (« PARAMÈTRES »). -->
+    <Style x:Key="LienBandeau" TargetType="Button">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="16,0,0,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter x:Name="Texte"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Texte" Property="Opacity" Value="0.75"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Texte" Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Anomalie cliquable (bandeau rouge, Notifications) : texte qui revient à la ligne, souligné au survol,
+         et qui mène à l'onglet et à la ligne à corriger. -->
+    <Style x:Key="LienAnomalie" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Fond" Background="Transparent" Padding="0,1" BorderBrush="Transparent" BorderThickness="0,0,0,1">
+                        <TextBlock x:Name="Texte" Text="{TemplateBinding Content}" TextWrapping="Wrap" Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Texte" Property="TextDecorations" Value="Underline"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Fond" Property="BorderBrush" Value="{StaticResource Noir}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Bouton bascule gris (« Ajouter un EPN »). -->
+    <Style TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="Background" Value="{StaticResource Bouton}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Fond" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="2"
+                            BorderBrush="{StaticResource BoutonBord}" BorderThickness="1">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource BoutonSurvol}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource Anthracite}"/>
+                            <Setter TargetName="Fond" Property="BorderBrush" Value="{StaticResource Anthracite}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Bouton orange « Notifications » : texte noir (8,8:1 ; le blanc n'atteignait que 2,1:1). -->
+    <Style x:Key="BoutonOrange" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{StaticResource Noir}"/>
+        <Setter Property="Background" Value="{StaticResource Orange}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Fond" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="3">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource OrangeFonce}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource OrangeFonce}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Champs : blancs, filet gris, hauts. -->
+    <Style TargetType="TextBox">
+        <Setter Property="Padding" Value="9,8"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
+        <Setter Property="BorderBrush" Value="#CFCFCF"/>
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Padding" Value="9,8"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
+        <Setter Property="BorderBrush" Value="#CFCFCF"/>
+    </Style>
+
+    <Style TargetType="DataGrid">
+        <Setter Property="AutoGenerateColumns" Value="False"/>
+        <Setter Property="CanUserAddRows" Value="False"/>
+        <Setter Property="CanUserDeleteRows" Value="False"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="#E3E3E3"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+        <Setter Property="Background" Value="{StaticResource Surface}"/>
+        <Setter Property="RowBackground" Value="{StaticResource Surface}"/>
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="SelectionUnit" Value="FullRow"/>
+        <!-- Hauteur minimale seulement : un libellé long revient à la ligne au lieu d'être coupé. -->
+        <Setter Property="MinRowHeight" Value="28"/>
+        <Setter Property="ColumnHeaderHeight" Value="40"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{StaticResource EnteteGrille}"/>
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+        <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="DataGridCell">
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource Selection}"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Selection}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Montants : alignés à droite. -->
+    <Style x:Key="Montant" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+    </Style>
+
+    <!-- Onglets du dossier : bandes grises, l'onglet ouvert en anthracite. Une seule rangée qui défile
+         (sur plusieurs rangées, WPF faisait passer la rangée active en bas et l'ordre 1 à 8 s'inversait). -->
+    <Style TargetType="TabControl">
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+        <Setter Property="Padding" Value="0,16,0,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <StackPanel Orientation="Horizontal" IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+                        </ScrollViewer>
+                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </Border>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Fond" Background="{StaticResource Section}" Padding="12,9" Margin="0,0,2,2">
+                        <ContentPresenter x:Name="Texte" ContentSource="Header" TextElement.Foreground="{StaticResource Texte}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="#E4E4E4"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Fond" Property="Background" Value="{StaticResource Anthracite}"/>
+                            <Setter TargetName="Texte" Property="TextElement.Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Lignes à vérifier : fond ambre ET pastille « À vérifier » (le sens ne passe pas par la couleur seule). -->
+    <Style x:Key="LigneAVerifier" TargetType="DataGridRow">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding AVerifier}" Value="True">
+                <Setter Property="Background" Value="{StaticResource AVerifier}"/>
+                <Setter Property="ToolTip" Value="{Binding TexteAnomalies}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="PastilleAVerifier">
+        <StackPanel Orientation="Horizontal" Margin="4,0" VerticalAlignment="Center"
+                    Visibility="{Binding AVerifier, Converter={StaticResource Visible}}"
+                    AutomationProperties.Name="{Binding TexteAnomalies, StringFormat='À vérifier : {0}'}">
+            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7BA;" Foreground="{StaticResource AVerifierTexte}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+            <TextBlock Text="À vérifier" Foreground="{StaticResource AVerifierTexte}" FontWeight="SemiBold" FontSize="12"/>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

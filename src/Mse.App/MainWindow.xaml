@@ -1,0 +1,126 @@
+<Window x:Class="Mse.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="clr-namespace:Mse.Presentation;assembly=Mse.Presentation"
+        xmlns:v="clr-namespace:Mse.App.Vues"
+        Title="Masse salariale EPN" Width="1360" Height="860" WindowStartupLocation="CenterScreen" WindowState="Maximized" MinWidth="1000" MinHeight="640"
+        Icon="Ressources/MasseSalarialeEpn.ico"
+        Style="{StaticResource {x:Type Window}}">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type p:AccueilViewModel}"><v:AccueilVue/></DataTemplate>
+        <DataTemplate DataType="{x:Type p:DossierViewModel}"><v:DossierVue/></DataTemplate>
+        <DataTemplate DataType="{x:Type p:ParametresViewModel}"><v:ParametresVue/></DataTemplate>
+    </Window.Resources>
+    <!-- Raccourcis : Ctrl+1 à Ctrl+8 ouvrent les étapes du dossier, Ctrl+E exporte, Alt+Origine revient à la liste. -->
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Alt" Key="Home" Command="{Binding RetourCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="E" Command="{Binding Courant.ExporterCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="D1" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="1"/>
+        <KeyBinding Modifiers="Ctrl" Key="D2" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="2"/>
+        <KeyBinding Modifiers="Ctrl" Key="D3" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="3"/>
+        <KeyBinding Modifiers="Ctrl" Key="D4" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="4"/>
+        <KeyBinding Modifiers="Ctrl" Key="D5" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="5"/>
+        <KeyBinding Modifiers="Ctrl" Key="D6" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="6"/>
+        <KeyBinding Modifiers="Ctrl" Key="D7" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="7"/>
+        <KeyBinding Modifiers="Ctrl" Key="D8" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="8"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad1" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="1"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad2" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="2"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad3" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="3"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad4" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="4"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad5" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="5"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad6" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="6"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad7" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="7"/>
+        <KeyBinding Modifiers="Ctrl" Key="NumPad8" Command="{Binding Courant.AllerEtapeCommand}" CommandParameter="8"/>
+    </Window.InputBindings>
+    <DockPanel>
+        <!-- Bandeau anthracite : logo, nom, choix de l'écran ; liens et notifications à droite. -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Anthracite}" Padding="48,14,48,16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource LienBandeau}" Command="{Binding RetourCommand}"
+                                Content="{Binding Accueil.Exercice}" ContentStringFormat="EXERCICE {0}"/>
+                        <Button Style="{StaticResource LienBandeau}" Content="PARAMÈTRES DE L'EXERCICE" Command="{Binding ParametresCommand}"/>
+                    </StackPanel>
+                    <ToggleButton x:Name="BoutonNotifications" Style="{StaticResource BoutonOrange}" HorizontalAlignment="Right" Margin="0,14,0,0"
+                                  AutomationProperties.Name="Notifications">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA8F;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Notifications"/>
+                            <Border Background="{StaticResource Anthracite}" CornerRadius="8" Padding="6,0" Margin="8,0,0,0"
+                                    Visibility="{Binding Notifications.Count, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding Notifications.Count}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup IsOpen="{Binding IsChecked, ElementName=BoutonNotifications}" StaysOpen="False"
+                           PlacementTarget="{Binding ElementName=BoutonNotifications}" Placement="Bottom" HorizontalOffset="-300">
+                        <Border Background="White" BorderBrush="{StaticResource Trait}" BorderThickness="1" Padding="16,12" Width="420">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Titre}" Text="Notifications"/>
+                                <TextBlock Style="{StaticResource Aide}" Text="Cliquez sur un point pour ouvrir la ligne à corriger."
+                                           Visibility="{Binding Notifications.Count, Converter={StaticResource Visible}}"/>
+                                <TextBlock Style="{StaticResource Aide}" Text="Aucune notification : toutes les lignes du dossier sont calculées."
+                                           Visibility="{Binding Notifications.Count, Converter={StaticResource Visible}, ConverterParameter=inverse}"/>
+                                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Notifications}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource LienAnomalie}" Content="{Binding}" Margin="0,0,0,6" Foreground="{StaticResource Erreur}"
+                                                        Command="{Binding DataContext.Courant.AllerAnomalieCommand, ElementName=BoutonNotifications}"
+                                                        CommandParameter="{Binding}" Click="FermerNotifications"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+
+                <!-- Le logo ramène à l'accueil (liste des EPN). -->
+                <Button x:Name="Logo" Style="{StaticResource LienBandeau}" Margin="0,0,16,0" VerticalAlignment="Center"
+                        Command="{Binding RetourCommand}" ToolTip="Revenir à la liste des EPN (Alt+Origine)"
+                        AutomationProperties.Name="Revenir à la liste des EPN">
+                    <Image Source="Ressources/logo.png" Width="52" Height="52" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Button>
+                <Border Width="1" Background="#4A4A4A" Margin="0,4,16,4"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock>
+                        <Run Text="MASSE SALARIALE EPN" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                        <Run Text=" DIRECTION DU CONTRÔLE BUDGÉTAIRE" Foreground="{StaticResource TexteClair}" FontSize="14"/>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource BoutonNoir}" Command="{Binding RetourCommand}" ToolTip="Revenir à la liste des EPN (Alt+Origine)"
+                                AutomationProperties.Name="{Binding Titre, StringFormat='{}{0} : revenir à la liste des EPN'}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Titre}"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Bande d'accueil rayée : utilisateur et dernières connexions. Sur la liste des EPN seulement
+             (revue du 17/12 : dans un dossier, l'en-tête prenait un quart de l'écran). -->
+        <Grid DockPanel.Dock="Top" Background="{StaticResource BandeAccueil}"
+              Visibility="{Binding HorsAccueil, Converter={StaticResource Visible}, ConverterParameter=inverse}">
+            <Rectangle Fill="{StaticResource Rayures}"/>
+            <DockPanel Margin="48,14">
+                <StackPanel DockPanel.Dock="Right" MinWidth="210">
+                    <TextBlock Text="DERNIÈRES CONNEXIONS" Foreground="{StaticResource TexteClair}" FontSize="11"/>
+                    <ItemsControl ItemsSource="{Binding DernieresConnexions}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="BIENVENUE DANS VOTRE ESPACE DE TRAVAIL" Foreground="{StaticResource TexteClair}" FontSize="11"/>
+                    <TextBlock Foreground="White" Margin="0,2,0,0" Text="{Binding Utilisateur, StringFormat='Utilisateur connecté : {0}'}"/>
+                    <TextBlock Foreground="White" Margin="0,4,0,0" Text="Fonction : chargé d'étude, Direction du Contrôle Budgétaire"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+
+        <ContentControl Content="{Binding Courant}" Margin="48,28,48,20"/>
+    </DockPanel>
+</Window>

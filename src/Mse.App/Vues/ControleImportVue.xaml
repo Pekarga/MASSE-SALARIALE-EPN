@@ -1,0 +1,92 @@
+<UserControl x:Class="Mse.App.Vues.ControleImportVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="6"/>
+            <ColumnDefinition Width="2*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Style="{StaticResource Titre}" Text="Pièces lues"/>
+                <TextBlock Style="{StaticResource Aide}"
+                           Text="Pièces lues, déjà reprises dans le calcul. Les lignes en ambre ont un point à vérifier : cliquez une ligne pour voir sa page scannée à droite. Corrigez ici puis « Réappliquer les corrections », ou directement dans les onglets suivants."/>
+            </StackPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Content="Réappliquer les corrections" Command="{Binding ValiderCommand}" Margin="0"/>
+                <Button DockPanel.Dock="Left" Content="Retirer la ligne" Command="{Binding RetirerLigneCommand}" CommandParameter="{Binding LigneChoisie}"/>
+                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Erreur}" Margin="8,0"
+                           Text="{Binding LignesIncompletes, StringFormat='{}{0} agent(s) encore incomplet(s)'}"
+                           Visibility="{Binding LignesIncompletes, Converter={StaticResource Visible}}"/>
+            </DockPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DataGrid ItemsSource="{Binding Glissements}" SelectedItem="{Binding LigneChoisie}" RowStyle="{StaticResource LigneAVerifier}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="État" Width="92" IsReadOnly="True" CellTemplate="{StaticResource PastilleAVerifier}"/>
+                        <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
+                        <DataGridTextColumn Header="Nom et prénoms" Binding="{Binding Nom}" Width="*"/>
+                        <DataGridTextColumn Header="Catégorie" Binding="{Binding Categorie}" Width="82"/>
+                        <DataGridTextColumn Header="Ancien indice" Binding="{Binding AncienIndice, ValidatesOnExceptions=True}" Width="70"/>
+                        <DataGridTextColumn Header="Nouvel indice" Binding="{Binding NouvelIndice, ValidatesOnExceptions=True}" Width="70"/>
+                        <DataGridTemplateColumn Header="Date d'effet" Width="150">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate><DatePicker SelectedDate="{Binding DateEffet, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0"/></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="ITS" Binding="{Binding Its, StringFormat=N0, ValidatesOnExceptions=True}" Width="80"/>
+                        <DataGridTextColumn Header="Brut imposable" Binding="{Binding BrutImposable, StringFormat=N0, ValidatesOnExceptions=True}" Width="95"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Grid.Row="1" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource AVerifierTexte}" Text="{Binding LigneChoisie.TexteAnomalies}"/>
+                <TextBlock Grid.Row="2" Style="{StaticResource Titre}" FontSize="15" Margin="0,10,0,4" Text="Budget lu (notification, projet de l'EPN et état SIGOBE)"/>
+                <DataGrid Grid.Row="3" ItemsSource="{Binding Budget}" RowStyle="{StaticResource LigneAVerifier}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="État" Width="92" IsReadOnly="True" CellTemplate="{StaticResource PastilleAVerifier}"/>
+                        <DataGridTextColumn Header="Compte" Binding="{Binding Compte}" IsReadOnly="True" Width="80"/>
+                        <DataGridTextColumn Header="Budget voté" Binding="{Binding BudgetVote, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Budget actuel" Binding="{Binding BudgetActuel, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Exécution" Binding="{Binding Execution, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="Demande de l'EPN" Binding="{Binding DemandeEpn, StringFormat=N0, TargetNullValue='', ValidatesOnExceptions=True}" Width="*"/>
+                        <DataGridTextColumn Header="À vérifier" Binding="{Binding TexteAnomalies}" IsReadOnly="True" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <Expander Grid.Row="4" Header="Autres points relevés à la lecture et pages du dossier" Margin="0,8,0,0">
+                    <ScrollViewer MaxHeight="160">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding AnomaliesGenerales}" Foreground="{StaticResource AVerifierTexte}"/>
+                            <ItemsControl ItemsSource="{Binding PagesClassees}" Foreground="{StaticResource TexteDiscret}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Expander>
+            </Grid>
+        </DockPanel>
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource Trait}"/>
+        <DockPanel Grid.Column="2">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,6">
+                <TextBlock Text="Pages de l'agent :" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ItemsControl ItemsSource="{Binding PagesDeLaLigne}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding}" Padding="8,2" Margin="0,0,4,0"
+                                    Command="{Binding DataContext.AfficherPageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding PageAffichee.Numero, StringFormat='(page {0} affichée)'}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{StaticResource TexteDiscret}"/>
+            </StackPanel>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#E9EDF1">
+                <Image Source="{Binding PageAffichee.Image, Converter={StaticResource OctetsVersImage}}" Stretch="Uniform" MaxWidth="1400"/>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

@@ -149,11 +149,46 @@ namespace Mse.Donnees.Migrations
                     b.Property<int>("NouvelIndice")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Origine")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DossierEpnId");
 
                     b.ToTable("GlissementSaisi");
+                });
+
+            modelBuilder.Entity("Mse.Donnees.ParametresSaisis", b =>
+                {
+                    b.Property<int>("Annee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("PointIndice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TauxCgraePatronal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TauxCgraeSalarie")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TauxIs")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TauxResidence")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TauxTa")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TauxTfpc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Annee");
+
+                    b.ToTable("Parametres");
                 });
 
             modelBuilder.Entity("Mse.Donnees.PrimeSaisie", b =>

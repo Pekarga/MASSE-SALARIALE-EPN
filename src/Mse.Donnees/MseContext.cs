@@ -9,6 +9,7 @@ public class MseContext(DbContextOptions<MseContext> options) : DbContext(option
 {
     public DbSet<Epn> Epns => Set<Epn>();
     public DbSet<DossierEpn> Dossiers => Set<DossierEpn>();
+    public DbSet<ParametresSaisis> Parametres => Set<ParametresSaisis>();
 
     public static string CheminParDefaut => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MasseSalarialeEpn", "mse.db");
@@ -26,6 +27,7 @@ public class MseContext(DbContextOptions<MseContext> options) : DbContext(option
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Epn>().HasIndex(e => e.Sigle).IsUnique();
+        b.Entity<ParametresSaisis>().Property(x => x.Annee).ValueGeneratedNever();
         b.Entity<DossierEpn>().HasIndex(d => new { d.EpnId, d.Annee }).IsUnique();
         b.Entity<DossierEpn>().HasMany(d => d.Glissements).WithOne().HasForeignKey(x => x.DossierEpnId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<DossierEpn>().HasMany(d => d.Sorties).WithOne().HasForeignKey(x => x.DossierEpnId).OnDelete(DeleteBehavior.Cascade);

@@ -1,0 +1,2 @@
+Liberation Sans 2 (Red Hat), licence SIL Open Font License 1.1 : https://github.com/liberationfonts/liberation-fonts
+Police métriquement compatible avec Arial, embarquée pour que les PDF aient le même rendu sur tous les postes.

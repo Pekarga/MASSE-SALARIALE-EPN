@@ -16,6 +16,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="tessdata/fra.traineddata" CopyToOutputDirectory="PreserveNewest" Link="tessdata/fra.traineddata" />
+    <None Include="tessdata/fra.traineddata" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="tessdata/fra.traineddata" />
   </ItemGroup>
 </Project>

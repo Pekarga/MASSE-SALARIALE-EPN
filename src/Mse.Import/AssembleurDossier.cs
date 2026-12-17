@@ -16,10 +16,26 @@ public static class AssembleurDossier
     /// <summary>Confiance OCR moyenne (0 à 100) en dessous de laquelle une page est signalée.</summary>
     public const float ConfianceMinimale = 60f;
 
-    public static PropositionImport Assembler(IEnumerable<PageLue> pages, ParametresExercice p)
+    /// <param name="typesImposes">Pages déposées dans une zone typée (situation d'exécution, arrêté…) : leur type n'est pas deviné.</param>
+    public static PropositionImport Assembler(IEnumerable<PageLue> pages, ParametresExercice p,
+        IReadOnlyDictionary<int, TypePiece>? typesImposes = null)
     {
-        var classees = pages.Select(pg => (Page: pg, Type: Classement.Classer(pg))).ToList();
         var anomalies = new List<string>();
+        var classees = pages.Select(pg => (Page: pg,
+            Type: typesImposes is not null && typesImposes.TryGetValue(pg.Numero, out var t) ? t : Classement.Classer(pg))).ToList();
+        // L'état SIGOBE des recettes peut arriver dans la zone « Situation d'exécution » : seules les dépenses
+        // de personnel servent ici, la page est écartée et signalée une fois.
+        for (int i = 0; i < classees.Count; i++)
+        {
+            var (pg, type) = classees[i];
+            if (type != TypePiece.EtatSigobe) continue;
+            var texte = Classement.Normaliser(string.Join(" ", pg.Mots.Select(m => m.Texte)));
+            if (texte.Contains("RECETTE") && !texte.Contains("PERSONNEL"))
+            {
+                classees[i] = (pg, TypePiece.Autre);
+                anomalies.Add($"Page {pg.Numero} : état des recettes, non utilisé (seules les dépenses de personnel comptent)");
+            }
+        }
         foreach (var (pg, _) in classees)
         {
             if (pg.Mots.Count == 0) anomalies.Add($"Page {pg.Numero} : aucun texte lu (page blanche ou image illisible)");
@@ -117,32 +133,50 @@ public static class AssembleurDossier
         return new(agent, pagesSource.Distinct().ToList(), anomalies);
     }
 
-    static List<SaisieBudget> Budget(List<(PageLue Page, TypePiece Type)> classees, List<string> anomalies)
+    static List<BudgetLu> Budget(List<(PageLue Page, TypePiece Type)> classees, List<string> anomalies)
     {
-        var vote = new Dictionary<string, decimal>();
-        var actuel = new Dictionary<string, decimal>();
-        var demande = new Dictionary<string, decimal>();
-        var execution = new Dictionary<string, decimal>();
+        var vote = new Dictionary<string, ValeurLue<decimal>>();
+        var actuel = new Dictionary<string, ValeurLue<decimal>>();
+        var demande = new Dictionary<string, ValeurLue<decimal>>();
+        var execution = new Dictionary<string, ValeurLue<decimal>>();
+        var notifie = new Dictionary<string, ValeurLue<decimal>>();
         foreach (var (page, type) in classees)
         {
             if (type == TypePiece.ProjetBudget)
             {
                 var pb = LecteurProjetBudget.Lire(page);
-                foreach (var m in pb.BudgetVote) vote[m.Compte] = m.Montant.Valeur;
-                foreach (var m in pb.BudgetActuel) actuel[m.Compte] = m.Montant.Valeur;
-                foreach (var m in pb.Demande) demande[m.Compte] = m.Montant.Valeur;
+                foreach (var m in pb.BudgetVote) vote[m.Compte] = m.Montant;
+                foreach (var m in pb.BudgetActuel) actuel[m.Compte] = m.Montant;
+                foreach (var m in pb.Demande) demande[m.Compte] = m.Montant;
                 anomalies.AddRange(pb.Anomalies.Select(a => $"Projet de budget p. {page.Numero} : {a}"));
+            }
+            else if (type == TypePiece.NotificationBudgetaire)
+            {
+                // Le budget notifié fait foi pour le voté et l'actuel (ABDEL, 16/12) ; la demande reste celle du projet.
+                var nb = LecteurNotification.Lire(page);
+                foreach (var m in nb.Montants) notifie[m.Compte] = m.Montant;
+                anomalies.AddRange(nb.Anomalies);
             }
             else if (type == TypePiece.EtatSigobe)
             {
                 var s = LecteurSigobe.Lire(page);
-                foreach (var m in s.Execution) execution[m.Compte] = m.Montant.Valeur;
+                foreach (var m in s.Execution) execution[m.Compte] = m.Montant;
                 anomalies.AddRange(s.Anomalies.Select(a => $"État SIGOBE p. {page.Numero} : {a}"));
             }
         }
+        foreach (var (c, v) in notifie) { vote[c] = v; actuel[c] = v; }
         var comptes = vote.Keys.Concat(actuel.Keys).Concat(demande.Keys).Concat(execution.Keys).Distinct();
-        return comptes.Select(c => new SaisieBudget(c,
-            vote.GetValueOrDefault(c), actuel.GetValueOrDefault(c), execution.GetValueOrDefault(c), 0m,
-            demande.GetValueOrDefault(c), null)).ToList();
+        return comptes.Select(c =>
+        {
+            var notes = new List<string>();
+            decimal? Lu(Dictionary<string, ValeurLue<decimal>> d, string quoi)
+            {
+                if (!d.TryGetValue(c, out var v)) { notes.Add($"{quoi} non lu(e)"); return null; }
+                if (v.Anomalie is { } an) notes.Add($"{quoi} : {an}");
+                return v.Valeur;
+            }
+            return new BudgetLu(c, Lu(vote, "budget voté"), Lu(actuel, "budget actuel"), Lu(execution, "exécution"),
+                Lu(demande, "demande"), notes);
+        }).ToList();
     }
 }

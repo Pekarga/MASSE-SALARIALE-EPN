@@ -51,8 +51,57 @@ public class AssembleurDossierTests
         Assert.Equal(7603461m, b.BudgetVote);
         Assert.Equal(7603461m, b.BudgetActuel);
         Assert.Equal(10920694m, b.DemandeEpn);
-        Assert.Equal(0m, b.Ajustement);
         Assert.Equal(132500000m, p.Budget.Single(x => x.Compte == "665950").Execution);
+    }
+
+    [Fact]
+    public void Montant_de_budget_illisible_non_lu_et_signale()
+    {
+        var b = Dossier().Budget.Single(x => x.Compte == "664310");
+        Assert.Null(b.DemandeEpn);
+        Assert.Contains(b.Anomalies, a => a.Contains("demande"));
+        Assert.True(b.AVerifier);
+    }
+
+    [Fact]
+    public void Sans_etat_sigobe_l_execution_reste_non_lue()
+    {
+        var p = AssembleurDossier.Assembler([Fixtures.Page("projet-budget", 2)], ParametresExercice.Exercice2027);
+        var b = p.Budget.Single(x => x.Compte == "629131");
+        Assert.Null(b.Execution);
+        Assert.Equal(7603461m, b.BudgetVote);
+        Assert.Contains(b.Anomalies, a => a.Contains("exécution"));
+    }
+
+    [Fact]
+    public void Notification_budgetaire_donne_le_budget_vote_et_actuel()
+    {
+        var mots = new List<Mse.Import.Ocr.MotLu>();
+        int x = 100;
+        foreach (var m in new[] { "629131", "Impôts", "sur", "salaires", "8", "000", "000" })
+        { mots.Add(new(m, x, 200, m.Length * 14, 30, 92f)); x += m.Length * 14 + 18; }
+        var notification = new Mse.Import.Ocr.PageLue(90, 0, mots);
+        var p = AssembleurDossier.Assembler([Fixtures.Page("projet-budget", 2), Fixtures.Page("sigobe", 11), notification],
+            ParametresExercice.Exercice2027, new Dictionary<int, TypePiece> { [90] = TypePiece.NotificationBudgetaire });
+        var b = p.Budget.Single(x => x.Compte == "629131");
+        Assert.Equal(8_000_000m, b.BudgetVote);
+        Assert.Equal(8_000_000m, b.BudgetActuel);
+        Assert.Equal(10920694m, b.DemandeEpn); // la demande reste celle du projet de l'EPN
+        Assert.Contains((90, TypePiece.NotificationBudgetaire), p.Pages);
+    }
+
+    [Fact]
+    public void Etat_des_recettes_dans_la_zone_execution_ecarte_sans_fausse_alerte()
+    {
+        var mots = new List<Mse.Import.Ocr.MotLu>();
+        int x = 100;
+        foreach (var m in new[] { "SITUATION", "D'EXECUTION", "DES", "RECETTES", "EPN", "2026" })
+        { mots.Add(new(m, x, 100, m.Length * 14, 30, 92f)); x += m.Length * 14 + 18; }
+        var p = AssembleurDossier.Assembler([new Mse.Import.Ocr.PageLue(5, 0, mots)], ParametresExercice.Exercice2027,
+            new Dictionary<int, TypePiece> { [5] = TypePiece.EtatSigobe });
+        Assert.Contains((5, TypePiece.Autre), p.Pages);
+        Assert.DoesNotContain(p.Anomalies, a => a.Contains("Personnel"));
+        Assert.Contains(p.Anomalies, a => a.Contains("recettes") && a.Contains("5"));
     }
 
     [Fact]

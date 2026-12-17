@@ -5,9 +5,87 @@ on:
 jobs:
   tests:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet test MasseSalarialeEpn.slnx --configuration Release
+      - run: dotnet test MasseSalarialeEpn.slnx --configuration Release --blame-hang-timeout 10m
+      - name: Captures des écrans dans le journal (relecture hors navigateur)
+        if: always()
+        shell: pwsh
+        run: |
+          $d = "tests/Mse.App.Tests/bin/Release/net10.0-windows/captures-ecrans"
+          if (Test-Path $d) {
+            Compress-Archive -Path "$d/*.png" -DestinationPath captures.zip -Force
+            "CAPTURES-B64-DEBUT"
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes("captures.zip")) -split '(.{4000})' | Where-Object { $_ }
+            "CAPTURES-B64-FIN"
+          }
+      - name: Captures des écrans
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ecrans
+          path: tests/Mse.App.Tests/bin/Release/net10.0-windows/captures-ecrans/
+          if-no-files-found: ignore
+
+  installateur:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publication de l'application
+        run: dotnet publish src/Mse.App -c Release -r win-x64 --self-contained -o publie
+      - name: Runtime Visual C++ à côté de l'exe (nécessaire à Tesseract)
+        shell: pwsh
+        run: |
+          foreach ($f in 'vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll','vcomp140.dll') {
+            $p = Join-Path $env:WINDIR "System32\$f"
+            if (Test-Path $p) { Copy-Item $p publie\ ; Copy-Item $p publie\x64\ }
+          }
+          if (-not (Test-Path publie\x64\tesseract50.dll)) { throw 'Natifs Tesseract absents' }
+          if (-not (Test-Path publie\tessdata\fra.traineddata)) { throw 'tessdata absent' }
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc "/DMaVersion=${{ steps.version.outputs.version }}" "/DSource=$PWD\publie" installateur\MasseSalarialeEpn.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC a échoué" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasseSalarialeEpn-Installation
+          path: installateur/sortie/MasseSalarialeEpn-Installation.exe
+      - name: Publication de la release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $exe = "installateur/sortie/MasseSalarialeEpn-Installation.exe"
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create "v$v" $exe --target $env:GITHUB_SHA --title "Masse salariale EPN $v" --notes "Voir HISTORIQUE-DES-VERSIONS.md."
+          }
+          gh release view derniere-version *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create derniere-version --target $env:GITHUB_SHA --title "Dernière version" --notes "Installateur de la dernière version de main."
+          } else {
+            gh api -X PATCH "repos/$env:GITHUB_REPOSITORY/git/refs/tags/derniere-version" -f sha=$env:GITHUB_SHA -F force=true
+          }
+          gh release upload derniere-version $exe --clobber

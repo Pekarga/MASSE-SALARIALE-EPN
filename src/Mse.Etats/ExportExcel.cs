@@ -11,8 +11,9 @@ public static class ExportExcel
     const string Police = "Arial";
     const string FormatMontant = "#,##0;-#,##0;\"-\"";
 
-    /// <summary>Code affiché : celui de la fiche d'origine (le préfixe interne « C- » des comptes contractuels est retiré).</summary>
-    public static string CodeAffiche(LigneFiche l) => l.EstSousTotal ? "" : l.Code.StartsWith("C-") ? l.Code[2..] : l.Code;
+    /// <summary>Code affiché : celui de la fiche d'origine (préfixe « C- » des contractuels et suffixe « -1 » des permanents retirés).</summary>
+    public static string CodeAffiche(LigneFiche l) =>
+        l.EstSousTotal ? "" : l.Code.StartsWith("C-") ? l.Code[2..] : l.Code.EndsWith("-1") ? l.Code[..^2] : l.Code;
 
     public static void Fiche(string chemin, string sigle, string nom, int annee, IReadOnlyList<LigneFicheCalculee> lignes)
     {
