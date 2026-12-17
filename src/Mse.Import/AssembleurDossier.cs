@@ -20,9 +20,22 @@ public static class AssembleurDossier
     public static PropositionImport Assembler(IEnumerable<PageLue> pages, ParametresExercice p,
         IReadOnlyDictionary<int, TypePiece>? typesImposes = null)
     {
+        var anomalies = new List<string>();
         var classees = pages.Select(pg => (Page: pg,
             Type: typesImposes is not null && typesImposes.TryGetValue(pg.Numero, out var t) ? t : Classement.Classer(pg))).ToList();
-        var anomalies = new List<string>();
+        // L'état SIGOBE des recettes peut arriver dans la zone « Situation d'exécution » : seules les dépenses
+        // de personnel servent ici, la page est écartée et signalée une fois.
+        for (int i = 0; i < classees.Count; i++)
+        {
+            var (pg, type) = classees[i];
+            if (type != TypePiece.EtatSigobe) continue;
+            var texte = Classement.Normaliser(string.Join(" ", pg.Mots.Select(m => m.Texte)));
+            if (texte.Contains("RECETTE") && !texte.Contains("PERSONNEL"))
+            {
+                classees[i] = (pg, TypePiece.Autre);
+                anomalies.Add($"Page {pg.Numero} : état des recettes, non utilisé (seules les dépenses de personnel comptent)");
+            }
+        }
         foreach (var (pg, _) in classees)
         {
             if (pg.Mots.Count == 0) anomalies.Add($"Page {pg.Numero} : aucun texte lu (page blanche ou image illisible)");

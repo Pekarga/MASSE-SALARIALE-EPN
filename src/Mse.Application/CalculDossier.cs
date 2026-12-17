@@ -31,14 +31,21 @@ public static class CalculDossier
         var sorties = new List<MontantCompte>();
 
         var glissements = new List<(GlissementSaisi, ResultatGlissement)>();
+        int rang = 0;
         foreach (var g in d.Glissements)
         {
+            rang++;
             var manque = new List<string>();
             if (g.AncienIndice <= 0) manque.Add("ancien indice");
             if (g.NouvelIndice <= 0) manque.Add("nouvel indice");
             if (g.DateEffet is null) manque.Add("date d'effet");
-            if (manque.Count > 0) { erreurs.Add($"Glissement {Qui(g.Matricule, g.Nom)} non calculé : {string.Join(", ", manque)} manquant(s)"); continue; }
-            if (Essayer(erreurs, $"Glissement {Qui(g.Matricule, g.Nom)}", () =>
+            var quiG = Qui("Glissement", "Glissements (onglet 3)", rang, g.Matricule, g.Nom);
+            if (manque.Count > 0)
+            {
+                erreurs.Add($"{quiG} : non calculé, {string.Join(", ", manque)} manquant(s). Complétez ou supprimez la ligne.");
+                continue;
+            }
+            if (Essayer(erreurs, quiG, () =>
                 {
                     var a = g.VersCalcul();
                     var r = CalculGlissement.Calculer(a, p);
@@ -48,8 +55,9 @@ public static class CalculDossier
         }
 
         var sortants = new List<(SortieSaisie, ResultatSortie)>();
+        int rangS = 0;
         foreach (var s in d.Sorties)
-            if (Essayer(erreurs, $"Sortie {Qui(s.Matricule, s.Nom)}", () =>
+            if (Essayer(erreurs, Qui("Sortie", "Retraites et décès (onglet 4)", ++rangS, s.Matricule, s.Nom), () =>
                 {
                     var a = s.VersCalcul();
                     var r = CalculSortie.Calculer(a, p);
@@ -58,8 +66,9 @@ public static class CalculDossier
                 }) is { } res) sortants.Add((s, res));
 
         var primes = new List<(PrimeSaisie, ResultatPrime)>();
+        int rangP = 0;
         foreach (var pr in d.Primes)
-            if (Essayer(erreurs, $"Prime {Qui(pr.Matricule, pr.Nom)}", () =>
+            if (Essayer(erreurs, Qui("Prime", "Autres primes (onglet 5)", ++rangP, pr.Matricule, pr.Nom), () =>
                 {
                     var l = pr.VersCalcul();
                     var r = CalculPrime.Calculer(l, p);
@@ -86,6 +95,12 @@ public static class CalculDossier
     }
 
     static string Qui(string matricule, string nom) => string.IsNullOrWhiteSpace(matricule) ? nom : $"{matricule} ({nom})";
+
+    /// <summary>Nomme une ligne ; une ligne sans matricule ni nom est désignée par son onglet et son rang.</summary>
+    static string Qui(string quoi, string onglet, int rang, string matricule, string nom) =>
+        string.IsNullOrWhiteSpace(matricule) && string.IsNullOrWhiteSpace(nom)
+            ? $"{onglet}, ligne {rang} sans matricule ni nom"
+            : $"{quoi} {Qui(matricule, nom)}";
 
     static T? Essayer<T>(List<string> erreurs, string quoi, Func<T> calcul) where T : class
     {

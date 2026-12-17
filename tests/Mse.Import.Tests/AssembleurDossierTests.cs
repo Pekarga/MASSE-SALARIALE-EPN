@@ -91,6 +91,20 @@ public class AssembleurDossierTests
     }
 
     [Fact]
+    public void Etat_des_recettes_dans_la_zone_execution_ecarte_sans_fausse_alerte()
+    {
+        var mots = new List<Mse.Import.Ocr.MotLu>();
+        int x = 100;
+        foreach (var m in new[] { "SITUATION", "D'EXECUTION", "DES", "RECETTES", "EPN", "2026" })
+        { mots.Add(new(m, x, 100, m.Length * 14, 30, 92f)); x += m.Length * 14 + 18; }
+        var p = AssembleurDossier.Assembler([new Mse.Import.Ocr.PageLue(5, 0, mots)], ParametresExercice.Exercice2027,
+            new Dictionary<int, TypePiece> { [5] = TypePiece.EtatSigobe });
+        Assert.Contains((5, TypePiece.Autre), p.Pages);
+        Assert.DoesNotContain(p.Anomalies, a => a.Contains("Personnel"));
+        Assert.Contains(p.Anomalies, a => a.Contains("recettes") && a.Contains("5"));
+    }
+
+    [Fact]
     public void Pages_classees_et_page_autre_ignoree()
     {
         var p = Dossier();

@@ -77,4 +77,14 @@ public class CalculDossierTests
         Assert.NotEmpty(r.Erreurs);
         Mse.Etats.ExportExcel.Recap(Path.GetTempFileName() + ".xlsx", "X", "X", 2027, r.SortiesParCompte, r.EntreesParCompte);
     }
+
+    [Fact]
+    public void Ligne_vide_nommee_par_son_rang_et_son_onglet()
+    {
+        var d = Dossier();
+        d.Glissements.Add(new GlissementSaisi());
+        var r = CalculDossier.Calculer(d, ParametresExercice.Exercice2027);
+        Assert.Contains(r.Erreurs, e => e.StartsWith("Glissements (onglet 3), ligne 2 sans matricule ni nom :"));
+    }
 }
+
